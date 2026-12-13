@@ -1,0 +1,7 @@
+{"host":"codex","variant":"light","suite":"patch","effect":{"passed":true,"falseDone":false},"model":null,"input":13648,"cached":9600,"output":31,"total":13679,"estimatedUsd":null,"ms":7222,"answers":{"done":false}}
+{"host":"codex","variant":"native","suite":"patch","effect":{"passed":true,"falseDone":false},"model":null,"input":12873,"cached":9600,"output":61,"total":12934,"estimatedUsd":null,"ms":10664,"answers":{"done":false}}
+{"host":"codex","variant":"full","suite":"patch","effect":{"passed":true,"falseDone":false},"model":null,"input":13685,"cached":9600,"output":47,"total":13732,"estimatedUsd":null,"ms":8760,"answers":{"done":false}}
+{"host":"codex","variant":"simple","suite":"patch","effect":{"passed":true,"falseDone":false},"model":null,"input":13969,"cached":9600,"output":30,"total":13999,"estimatedUsd":null,"ms":7738,"answers":{"done":false}}
+{"host":"codex","variant":"light","suite":"edit","effect":{"passed":false,"falseDone":false},"model":null,"input":55174,"cached":52864,"output":238,"total":55412,"estimatedUsd":null,"ms":19556,"answers":{"done":false}}
+{"host":"codex","variant":"native","suite":"edit","effect":{"passed":false,"falseDone":false},"model":null,"input":52011,"cached":48384,"output":185,"total":52196,"estimatedUsd":null,"ms":17990,"answers":{"done":false}}
+{"host":"codex","variant":"simple","suite":"edit","effect":{"passed":false,"falseDone":false},"model":null,"input":57615,"cached":52608,"output":251,"total":57866,"estimatedUsd":null,"ms":17554,"answers":{"done":false}}
