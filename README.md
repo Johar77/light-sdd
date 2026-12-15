@@ -1,0 +1,85 @@
+# Light SDD
+
+个人单仓库的规格驱动开发工具。开发者逐份审阅需求、设计和任务，编码助手负责正文、调试、实现与审查。CLI 记录版本、计算 Git 差异、校验证据并归档。
+
+[设计文档](docs/design/sdd-lite-design.html) · [退款示例](examples/refund/README.md) · [英文模板](templates/) · [工作流 Skill](skills/)
+
+## 安装
+
+需要 Node.js 22 及以上版本和 Git。运行时只使用 Node.js 内置模块。以下命令在 PowerShell 中执行。
+
+在 Light SDD 源码目录安装七个命令，保留工具目录供后续安装 Skill。
+
+```powershell
+$tool = (Get-Location).Path
+npm.cmd install -g .
+```
+
+然后在目标业务仓库根目录选择一个宿主安装项目级 Skill。
+
+```powershell
+node "$tool/install-skills.mjs" codex
+sdd-status
+```
+
+| 参数 | 项目内安装位置 |
+| --- | --- |
+| `codex` | `.agents/skills/` |
+| `claude` | `.claude/skills/` |
+| `qoder` | `.qoder/skills/` |
+
+安装器检查所有目标文件后才复制，已有同名文件时停止。按宿主方式加载 Skill。未自动识别时，可让助手读取目标目录下对应的 `SKILL.md`。不希望全局安装时，可直接运行 `node "$tool/bin/sdd-new.mjs" refund-filter` 等入口。
+
+## 一次变更
+
+在已有基线提交的目标 Git 仓库根目录操作。建议创建变更前先处理无关改动，报告统计完整工作区差异。
+
+| 你执行的操作 | 助手或开发者完成的工作 |
+| --- | --- |
+| `sdd-new refund-filter` 或 `sdd-fix refund-page-reset` | 仅创建首稿。功能写 [requirements.md](templates/requirements.md)，修复写 [bugfix.md](templates/bugfix.md) 并调查复现路径。 |
+| 第一次 `sdd-continue` | 确认首稿并生成 [design.md](templates/design.md)。Bug 先验证根因。 |
+| 第二次 `sdd-continue` | 确认设计并生成 [task.md](templates/task.md)，检查断言和回归范围。 |
+| 第三次 `sdd-continue` | 确认任务并授权开工。按 [sdd-tdd](skills/sdd-tdd/SKILL.md) 先观察失败，再最小实现、重构和回归。 |
+| `sdd-verify` | 对照规则、代码和测试做审查，填写任务证据，检查当前版本。 |
+| `sdd-sync` | 再次执行项目检查，自动检查 [impact.md](templates/impact.md)，合并规格，移入归档。 |
+
+随时运行无参数的 `sdd-status` 查看当前阶段、已有确认、待审阅文件和下一步。开工后列出剩余任务。它不选择其他变更，也不代替人工批准。
+
+**终端操作**　CLI 生成待填写的模板。每份填好后运行 `sdd-status` 展示当前版本，阅读后再运行 `sdd-continue`。若文件自展示后变化，本次只展示并提示重审。使用宿主时，Skill 指导助手完成填稿和展示。每次明确确认只推进一步。
+
+**修订和中断**　修改上游文档会撤销该文档及下游确认，保留已有文件。勾选任务和追加证据不影响范围确认。若下一份生成失败，修复原因后再次继续即可补建该稿。任务内容变化、审批后删稿或变更规则时请重新审阅。
+
+## 验证与影响分析
+
+1. 在 `task.md` 的 `## Evidence` 中填写真实的 `Command`、`Red`、`Green` 和 `Regression`。审查时填写 `Coverage`、`Code review` 和 `Verdict`。未通过写 `BLOCKED`，全部通过写 `PASS`。
+2. 如有项目检查入口 `sdd/check.mjs`，验证和同步都会用当前 Node 执行该脚本，参数是变更名。退出码非零或运行期间文档、代码变化时停止。只在信任该项目脚本时执行。命令记录中的文本不会被执行。
+3. 可以提前运行 `sdd-impact` 填写当前变更的影响报告。也可等同步时生成。出现 `DRAFT` 时由助手或开发者补齐报告，再次运行检查。已有报告对应的差异发生变化时，旧稿备份到 `sdd/.local/`。
+4. 逐文件填写模块、说明与兼容性（yes / no / N/A）。对接口、表结构、消息、配置四类契约逐项申明变化。每个变化项按消费方逐行填写使用方、证据和联动决策。High 风险需有兜底和观察指标。
+5. 验证结果绑定三份文档、检查脚本和 Git 差异。后续改动需要重新验证。影响报告本身可以补充，不会因此失效。
+
+独立分析时无须启动 SDD 流程。无活动变更时 `sdd-impact` 使用 HEAD，已有活动变更时用 `sdd-impact --standalone`。指定基线提交也会写入独立报告 `sdd/impact.md`。
+
+```powershell
+$base = git merge-base HEAD main
+sdd-impact $base
+```
+
+有活动变更时，默认从新建时的 Git 提交比到工作区，纳入净差异和非忽略的未跟踪文件。重命名按删除与新增两行统计。排除 `sdd/changes/`、`sdd/archive/`、`sdd/.local/` 和 `sdd/impact.md`。验证与影响分析需在有提交的仓库根目录执行。
+
+## 存储与扩展
+
+- `sdd/changes/<name>/` 存放三份规划文档和影响报告。同步后移入 `sdd/archive/YYYY-MM-DD-<name>/`。不执行 Git 提交和推送。
+- `sdd/specs/<domain>/spec.md` 为存量规格。变更只涉及一个域，使用稳定 ID。新增写 `## ADDED`，修改写 `## MODIFIED` 和完整替换规则，删除写 `## REMOVED` 和 `Reason:`。仅修复行为的 Bug 不必写增量。同步时拒绝覆盖被并行改动的规则。
+- `sdd/.local/` 默认被 Git 忽略，保存审阅摘要、规格快照和当前变更。请保留此目录。命令异常中断留下锁时，先确认没有其他操作在执行，再清理 `sdd/.local/lock`。
+- 将默认 [模板](templates/) 复制到项目的 `sdd/templates/` 同名位置可覆盖默认内容。保留必填标题和字段。阶段依赖在 [workflow.mjs](src/workflow.mjs)，宿主路径在 [install-skills.mjs](install-skills.mjs)。
+- CLI 检查结构与版本，不能证明批准者身份、真实 TDD 时序、语义覆盖或外部消费方完整性。普通归档移动失败时会恢复规格，系统断电不提供跨文件事务保证。
+
+## 本地开发
+
+```powershell
+npm.cmd test
+npm.cmd run demo
+npm.cmd run verify
+```
+
+测试使用独立临时 Git 仓库。完整检查同时运行自动化测试和退款示例的两轮红绿灯重放。

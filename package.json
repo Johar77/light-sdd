@@ -1,0 +1,31 @@
+{
+  "name": "light-sdd",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Local, review-driven specification workflow for coding agents",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "sdd-new": "bin/sdd-new.mjs",
+    "sdd-fix": "bin/sdd-fix.mjs",
+    "sdd-continue": "bin/sdd-continue.mjs",
+    "sdd-status": "bin/sdd-status.mjs",
+    "sdd-verify": "bin/sdd-verify.mjs",
+    "sdd-impact": "bin/sdd-impact.mjs",
+    "sdd-sync": "bin/sdd-sync.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "templates",
+    "install-skills.mjs"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node examples/refund/replay.mjs",
+    "verify": "npm test && npm run demo"
+  }
+}

@@ -222,7 +222,7 @@
         <p>每次变更有三份规划文档，交付前补充一份 <a href="#lite-impact">impact.md</a>。Feature 选 <a href="#format-requirements">requirements.md</a>，Bug Fix 选 <a href="#format-bugfix">bugfix.md</a>。两条路径都在首份文档确认后写 <a href="#format-design">design.md</a>，设计确认后写 <a href="#format-task">task.md</a>。</p>
         <p>所有 Skill 和 Markdown 模板统一使用英文。示例业务正文可用中文，CLI 也兼容旧版中文标题。点击模板文件名可打开 Markdown 原件。把 <code>{{…}}</code> 换成项目内容，删去不适用的可选项。每份模板右侧说明哪些内容需要人工确认。版本和审批记录由 <code>sdd/.local/</code> 管理，正文无需额外填写状态。</p>
         <div class="design-code-grid format-row" id="format-requirements">
-          <div><figure class="source-code"><figcaption>01A · Feature · <a href="sdd-lite/templates/requirements.md">requirements.md 模板</a></figcaption><pre tabindex="0"><code># {{Feature title}}
+          <div><figure class="source-code"><figcaption>01A · Feature · <a href="../../templates/requirements.md">requirements.md 模板</a></figcaption><pre tabindex="0"><code># {{Feature title}}
 
 Domain: {{domain}}
 
@@ -237,11 +237,11 @@ When {{condition}}, the system shall {{observable behavior}}.
           <div><h4>要交付什么行为？</h4>
             <p><strong>必填</strong>　目标、能力域、至少一组增量。用 <code>Domain: refund-list</code> 定位存量文件。每条新增或修改的规则都有固定 ID、名称、行为和可验证的例子。已有行为可用 ID 引用。</p>
             <p><strong>如何改存量</strong>　新增用 <code>## ADDED</code>。修改时换成 <code>## MODIFIED</code> 并写完整新规则。删除时用 <code>## REMOVED</code>，在原 ID 和标题下写 <code>Reason: …</code>。可混用不同操作，同一个 ID 只出现一次。<a href="#lite-delta">查看合并规则</a></p>
-            <p><strong>参考</strong>　<a href="https://kiro.dev/docs/specs/feature-specs/requirements-first/">Kiro 需求优先流程</a>的用户目标和 EARS 条件句，结合 <a href="OpenSpec/schemas/spec-driven/templates/spec.md">OpenSpec 增量模板</a>。这里把目标和增量写在同一份文件里，只有增量段参与同步。</p>
+            <p><strong>参考</strong>　<a href="https://kiro.dev/docs/specs/feature-specs/requirements-first/">Kiro 需求优先流程</a>的用户目标和 EARS 条件句，结合 <a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/schemas/spec-driven/templates/spec.md">OpenSpec 增量模板</a>。这里把目标和增量写在同一份文件里，只有增量段参与同步。</p>
             <p><a href="#feature-req-file">查看填好的退款筛选需求 →</a></p></div>
         </div>
         <div class="design-code-grid format-row" id="format-bugfix">
-          <div><figure class="source-code"><figcaption>01B · Bug Fix · <a href="sdd-lite/templates/bugfix.md">bugfix.md 模板</a></figcaption><pre tabindex="0"><code># {{Defect summary}}
+          <div><figure class="source-code"><figcaption>01B · Bug Fix · <a href="../../templates/bugfix.md">bugfix.md 模板</a></figcaption><pre tabindex="0"><code># {{Defect summary}}
 
 Domain: {{domain}}
 Related rules: {{rule IDs or None}}
@@ -265,11 +265,11 @@ When {{unaffected scenario}}, the system shall still {{result}}.
           <div><h4>哪里出错，哪些行为要保留？</h4>
             <p><strong>必填</strong>　能力域、关联规则或「暂无」、可复现的操作与实际结果、同一条件下的预期结果、至少一个必须保留的场景。同时记录调查证据和下一步要验证的假设。</p>
             <p><strong>何时加增量</strong>　恢复已有规则时无需增量。确需修订业务规则时，在末尾追加与需求模板相同的增量段，再请人确认。</p>
-            <p><strong>参考</strong>　<a href="https://kiro.dev/docs/specs/bugfix-specs/">Kiro Bugfix Specs</a> 将实际、预期、保留行为分开。<a href="superpowers/skills/systematic-debugging/SKILL.md">Superpowers 系统化调试</a>提供复现、近期变更检查和正常路径对照的方法。不能稳定复现时写明已尝试的条件与缺失证据，先补采样。</p>
+            <p><strong>参考</strong>　<a href="https://kiro.dev/docs/specs/bugfix-specs/">Kiro Bugfix Specs</a> 将实际、预期、保留行为分开。<a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md">Superpowers 系统化调试</a>提供复现、近期变更检查和正常路径对照的方法。不能稳定复现时写明已尝试的条件与缺失证据，先补采样。</p>
             <p><a href="#bug-spec-file">查看填好的快捷筛选问题 →</a></p></div>
         </div>
         <div class="design-code-grid format-row" id="format-design">
-          <div><figure class="source-code"><figcaption>02 · 两条流程共用 · <a href="sdd-lite/templates/design.md">design.md 模板</a></figcaption><pre tabindex="0"><code># {{Change title}} design
+          <div><figure class="source-code"><figcaption>02 · 两条流程共用 · <a href="../../templates/design.md">design.md 模板</a></figcaption><pre tabindex="0"><code># {{Change title}} design
 
 ## Root Cause Validation
 {{Bug fixes only. Reference the evidence, isolate one variable, record the observation and identify the faulty code path.}}
@@ -295,11 +295,11 @@ When {{unaffected scenario}}, the system shall still {{result}}.
           <div><h4>改哪里，为什么这样改？</h4>
             <p><strong>两条流程必填</strong>　用六个小节回答模块如何协作、数据怎么走、接口和模型如何变化、失败如何处理、怎样测试。小改动每节可只写一句，未变的部分注明沿用哪个现有约定。</p>
             <p><strong>仅 Bug Fix 必填</strong>　在六节之前写根因验证。沿用问题文档里的对照证据，一次验证一个假设，说明结果和代码依据。假设被推翻就继续调查，查清后再定修复方案。Feature 删除此节。</p>
-            <p><strong>参考</strong>　<a href="https://kiro.dev/docs/specs/feature-specs/requirements-first/">Kiro 技术设计与测试策略</a>。个人版采用 Kiro 示意图中的六个主题作为中文小节，架构部分保留 <a href="OpenSpec/schemas/spec-driven/templates/design.md">OpenSpec 的方案取舍</a>。</p>
+            <p><strong>参考</strong>　<a href="https://kiro.dev/docs/specs/feature-specs/requirements-first/">Kiro 技术设计与测试策略</a>。个人版采用 Kiro 示意图中的六个主题作为英文小节，架构部分保留 <a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/schemas/spec-driven/templates/design.md">OpenSpec 的方案取舍</a>。</p>
             <p><a href="#feature-design-file">查看 Feature 设计</a>　·　<a href="#bug-design-file">查看 Bug Fix 设计</a></p></div>
         </div>
         <div class="design-code-grid format-row" id="format-task">
-          <div><figure class="source-code"><figcaption>03 · 两条流程共用 · <a href="sdd-lite/templates/task.md">task.md 模板</a></figcaption><pre tabindex="0"><code># {{Change title}} tasks
+          <div><figure class="source-code"><figcaption>03 · 两条流程共用 · <a href="../../templates/task.md">task.md 模板</a></figcaption><pre tabindex="0"><code># {{Change title}} tasks
 
 ## Tasks
 - [ ] {{Rule ID}} Write a failing test in {{file}} asserting {{expected behavior}}.
@@ -317,18 +317,18 @@ Verdict: {{PASS or BLOCKED}}</code></pre></figure></div>
           <div><h4>先验证什么，怎样证明完成？</h4>
             <p><strong>开工前必填</strong>　按依赖顺序列出测试、最小实现和回归任务。每个目标行为都要能找到对应测试和断言。多条独立行为可重复这组任务。此时使用 <code>- [ ]</code>，验证记录留空。</p>
             <p><strong>同步前必填</strong>　完成项改为 <code>- [x]</code>，按真实执行情况填写命令、预期原因导致的失败、同一用例通过的结果和回归结果。验证时补齐 Coverage、Code review 和 Verdict。任务内容变化要重审，勾选和追加证据可直接更新。</p>
-            <p><strong>参考</strong>　<a href="https://kiro.dev/docs/specs/feature-specs/requirements-first/">Kiro 任务拆分</a>、<a href="OpenSpec/schemas/spec-driven/templates/tasks.md">OpenSpec 任务框</a>、<a href="superpowers/skills/test-driven-development/SKILL.md">Superpowers TDD</a>。验证记录由个人版加入，先看到预期失败，再写实现。</p>
+            <p><strong>参考</strong>　<a href="https://kiro.dev/docs/specs/feature-specs/requirements-first/">Kiro 任务拆分</a>、<a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/schemas/spec-driven/templates/tasks.md">OpenSpec 任务框</a>、<a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md">Superpowers TDD</a>。验证记录由个人版加入，先看到预期失败，再写实现。</p>
             <p><a href="#feature-task-file">查看 Feature 任务</a>　·　<a href="#bug-task-file">查看 Bug Fix 任务</a></p></div>
         </div>
         <div class="host-baseline design-note">
-          <p><strong>与原版格式的区别</strong>　Kiro 和 OpenSpec 的任务文件都叫 <code>tasks.md</code>，这里按个人习惯使用 <code>task.md</code>。<a href="OpenSpec/schemas/spec-driven/schema.yaml">OpenSpec 原始格式</a>使用 <code>## ADDED Requirements</code> 和 <code>### Requirement: 名称</code>，<a href="OpenSpec/src/core/specs-apply.ts">合并代码</a>按规范化后的名称匹配。个人版简写为 <code>## ADDED</code> 和 <code>### RF-001 退款按状态筛选</code>，用 ID 匹配。模板面向本方案，直接运行 OpenSpec 校验时需要转换格式。</p>
+          <p><strong>与原版格式的区别</strong>　Kiro 和 OpenSpec 的任务文件都叫 <code>tasks.md</code>，这里按个人习惯使用 <code>task.md</code>。<a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/schemas/spec-driven/schema.yaml">OpenSpec 原始格式</a>使用 <code>## ADDED Requirements</code> 和 <code>### Requirement: 名称</code>，<a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/specs-apply.ts">合并代码</a>按规范化后的名称匹配。个人版简写为 <code>## ADDED</code> 和 <code>### RF-001 退款按状态筛选</code>，用 ID 匹配。模板面向本方案，直接运行 OpenSpec 校验时需要转换格式。</p>
           <p><strong>如何串起四种模板</strong>　以 RF-001 为例，需求定义切换后回到第一页，问题文档记录快捷入口违反该规则，设计说明如何复用现有入口，任务用同一条断言验证页码从 4 变回 1。前两份分别属于两次变更。只有一份当前生效的 <a href="#current-spec-file">spec.md</a>。</p>
         </div>
       </div>
 
       <div id="lite-verify" class="design-panel implementation">
         <h3>实现后 · sdd-verify 验证规格与代码审查</h3>
-        <p>完成 TDD 后运行。参考 <a href="OpenSpec/skills/openspec-verify-change/SKILL.md">OpenSpec Verify</a> 的实现核对、<a href="my-ai-infra/assets/skills/my-review-code/SKILL.md">my-review-code</a> 的代码审查和 <a href="superpowers/skills/verification-before-completion/SKILL.md">Superpowers 完成前验证</a>。结论写回 <code>task.md</code> 的 <code>## Evidence</code>，无需单独的验证文档。</p>
+        <p>完成 TDD 后运行。参考 <a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-verify-change/SKILL.md">OpenSpec Verify</a> 的实现核对、<a href="https://github.com/shanggqm/my-ai-infra/blob/c5fd4a21dd66a75e1b4d655420f76bf7cb7c7737/assets/skills/my-review-code/SKILL.md">my-review-code</a> 的代码审查和 <a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md">Superpowers 完成前验证</a>。结论写回 <code>task.md</code> 的 <code>## Evidence</code>，无需单独的验证文档。</p>
         <div class="design-lead">
           <div class="host-baseline"><p><strong>助手与评审人检查内容</strong></p><p><code>Coverage</code> 逐条对照规则 ID、代码位置、测试断言与运行结果。Bug 还要对照原复现与保留行为。</p><p><code>Code review</code> 核对实际差异、错误处理、兼容性、权限、数据和回归。记录问题等级、文件行号、影响、处理建议和剩余风险。没有发现问题也要说明检查范围。</p></div>
           <div class="host-baseline"><p><strong>CLI 检查交付条件</strong></p><p>有阻塞问题写 <code>Verdict: BLOCKED</code>，修复后回到 TDD。通过才填写 <code>Verdict: PASS</code>。CLI 核对三次确认、任务、七项记录和可选项目检查，把结果绑定到 Git 差异和三份规划文档。</p><p>验证后修改代码或证据会使同步失败。必须复审并重新运行 <code>sdd-verify</code>。</p></div>
@@ -365,7 +365,7 @@ git ls-files --others --exclude-standard -- . ':(exclude)sdd/.local' ':(exclude)
           <li><strong>风险与放量。</strong>High / Medium / Low，灰度节奏和停止条件。高风险必须补齐兜底方案与观察指标。</li>
         </ol>
         <p>CLI 生成可编辑草稿并校验上述结构，助手或开发者依据代码补全影响结论。<code>DRAFT</code> 表示尚待补充。直接运行同步时若发现缺项，会保留草稿并停止，填好后再次同步。CLI 能检查声明为变化的契约是否写了消费方，无法自动发现所有跨仓库消费者。</p>
-        <details id="format-impact"><summary>查看英文 impact.md 模板</summary><figure class="source-code"><figcaption>05 · Impact · <a href="sdd-lite/templates/impact.md">sdd-lite/templates/impact.md</a></figcaption><pre tabindex="0"><code># Change impact
+        <details id="format-impact"><summary>查看英文 impact.md 模板</summary><figure class="source-code"><figcaption>05 · Impact · <a href="../../templates/impact.md">light-sdd/templates/impact.md</a></figcaption><pre tabindex="0"><code># Change impact
 
 ## 1. Overview
 Change: {{change}}
@@ -412,14 +412,14 @@ Risk: {{High, Medium or Low}}
 Rollout: {{stages and hold conditions}}
 Fallback: {{mitigation and rollback trigger}}
 Metrics: {{indicators and thresholds}}</code></pre></figure></details>
-        <p class="design-note"><a href="#feature-impact-file">查看 Feature 报告</a>　·　<a href="#bug-impact-file">查看 Bug Fix 报告</a>　·　<a href="sdd-lite/src/impact.mjs">扫描与校验源码</a></p>
+        <p class="design-note"><a href="#feature-impact-file">查看 Feature 报告</a>　·　<a href="#bug-impact-file">查看 Bug Fix 报告</a>　·　<a href="../../src/impact.mjs">扫描与校验源码</a></p>
       </div>
       <div id="lite-flows" class="design-panel">
         <h3>两次变更，逐步操作</h3>
         <p>先<a href="#feature-example">新增退款状态筛选</a>，再<a href="#bugfix-example">修复后来出现的快捷筛选 Bug</a>。示例中每页一条，R1 到 R4 待处理，只有 R5 已通过。切换到「已通过」后若还查第 4 页，就会看到空列表。</p>
         <div class="host-baseline">
           <p><strong>怎么跟着做</strong>　以下假设编码助手已接入 SDD。命令由你输入，引号内是可以直接发给助手的话。要改稿就说修改意见，等助手展示新版本再决定是否输入 <code>sdd-continue</code>。文中的 v1、v2 表示同一文件的修订次数。</p>
-          <p><strong>哪些可以运行</strong>　<a href="#lite-implementation">七个命令已有原型</a>。下文状态输出为便于阅读的示意，实际版本使用内容摘要。配套的<a href="sdd-lite-examples/README.md">示例工程</a>包含真实代码、测试与按方案整理的归档。在 <code>sdd-lite-examples/</code> 下执行 <code>node replay.mjs</code>，可在临时目录重放两次红灯和绿灯，无需安装依赖。</p>
+          <p><strong>哪些可以运行</strong>　<a href="#lite-implementation">七个命令已实现</a>。下文状态输出为便于阅读的示意，实际版本使用内容摘要。配套的<a href="../../examples/refund/README.md">示例工程</a>包含真实代码、测试与按方案整理的归档。在 <code>examples/refund/</code> 下执行 <code>node replay.mjs</code>，可在临时目录重放两次红灯和绿灯，无需安装依赖。</p>
         </div>
         <article id="feature-example" class="walk openspec" aria-labelledby="feature-title">
           <header>
@@ -478,7 +478,7 @@ Metrics: {{indicators and thresholds}}</code></pre></figure></details>
               <div>
                 <h5>确认任务，开始 TDD</h5>
                 <p><code>sdd-continue</code>　确认任务 v2，授权实现。</p>
-                <p>先在 <a href="sdd-lite-examples/test/refund-list.test.mjs">refund-list.test.mjs</a> 写筛选测试，和普通翻页一起跑。看到预期失败后再改 <a href="sdd-lite-examples/src/refund-list.mjs">refund-list.mjs</a>，复跑同一组测试。</p>
+                <p>先在 <a href="../../examples/refund/test/refund-list.test.mjs">refund-list.test.mjs</a> 写筛选测试，和普通翻页一起跑。看到预期失败后再改 <a href="../../examples/refund/src/refund-list.mjs">refund-list.mjs</a>，复跑同一组测试。</p>
                 <p><code>node --test test/refund-list.test.mjs</code></p>
               </div>
               <div>
@@ -527,7 +527,7 @@ return fetchList(query);</code></pre></figure>
               </div>
               <div>
                 <p><strong>design.md v1 记录证据和初步方案</strong></p>
-                <p>标准入口 → <code>updateList</code> → 第 1 页 → R5。<a href="sdd-lite-examples/before/quick-filter.mjs">快捷入口</a>直接调用 <code>fetchList</code> → 第 4 页 → 空。只改页码就能得到 R5，且代码显示快捷入口绕过了重置逻辑。</p>
+                <p>标准入口 → <code>updateList</code> → 第 1 页 → R5。<a href="../../examples/refund/before/quick-filter.mjs">快捷入口</a>直接调用 <code>fetchList</code> → 第 4 页 → 空。只改页码就能得到 R5，且代码显示快捷入口绕过了重置逻辑。</p>
                 <p>初步方案是在 <code>quickFilter</code> 内单独设置 <code>page=1</code>。</p>
               </div>
             </li>
@@ -546,7 +546,7 @@ return fetchList(query);</code></pre></figure>
               <div>
                 <h5>批准开工，先拿到失败证据</h5>
                 <p>你先告诉助手「这轮先跑出红灯，停一下让我看失败原因。」</p>
-                <p><code>sdd-continue</code>　确认任务 v1，进入 TDD。助手新增 <a href="sdd-lite-examples/test/quick-filter.test.mjs">quick-filter.test.mjs</a>，直接调用快捷入口。</p>
+                <p><code>sdd-continue</code>　确认任务 v1，进入 TDD。助手新增 <a href="../../examples/refund/test/quick-filter.test.mjs">quick-filter.test.mjs</a>，直接调用快捷入口。</p>
               </div>
               <div>
                 <figure class="source-code"><figcaption>两轮验证都使用同一条命令</figcaption><pre tabindex="0"><code>node --test test/quick-filter.test.mjs test/refund-list.test.mjs</code></pre></figure>
@@ -580,7 +580,7 @@ return fetchList(query);</code></pre></figure>
 - [ ] 复跑快捷筛选、标准筛选和普通分页</code></pre></figure>
                 <figure class="source-code"><figcaption>src/quick-filter.mjs · 实际修改</figcaption><pre tabindex="0"><code>- return fetchList({ ...current, status });
 + return updateList(current, { status }, fetchList);</code></pre></figure>
-                <p>在<a href="sdd-lite-examples/src/quick-filter.mjs">快捷入口</a>引入标准处理函数，保留原测试。重跑同一命令，<strong>绿灯 3/3</strong>。助手补齐任务勾选和验证记录。</p>
+                <p>在<a href="../../examples/refund/src/quick-filter.mjs">快捷入口</a>引入标准处理函数，保留原测试。重跑同一命令，<strong>绿灯 3/3</strong>。助手补齐任务勾选和验证记录。</p>
               </div>
             </li>
             <li id="bug-sync">
@@ -616,8 +616,8 @@ return fetchList(query);</code></pre></figure>
 │   ├── 2026-12-10-refund-filter/
 │   └── 2026-12-15-refund-page-reset/
 ├── check.mjs   # 可选，调用项目检查
-└── .local/     # 当前变更和确认版本，Git 忽略</code></pre></figure><p><a href="sdd-lite-examples/before/spec.md">对照 Feature 开始前的存量规格</a>　·　<a href="#lite-delta">查看增量合并规则</a></p></div>
-          <div id="current-spec-file"><figure class="source-code"><figcaption>两次变更后的存量规格 · <a href="sdd-lite-examples/sdd/specs/refund-list/spec.md">spec.md</a></figcaption><pre tabindex="0"><code># 退款列表
+└── .local/     # 当前变更和确认版本，Git 忽略</code></pre></figure><p><a href="../../examples/refund/before/spec.md">对照 Feature 开始前的存量规格</a>　·　<a href="#lite-delta">查看增量合并规则</a></p></div>
+          <div id="current-spec-file"><figure class="source-code"><figcaption>两次变更后的存量规格 · <a href="../../examples/refund/sdd/specs/refund-list/spec.md">spec.md</a></figcaption><pre tabindex="0"><code># 退款列表
 
 ## Requirements
 
@@ -632,7 +632,7 @@ return fetchList(query);</code></pre></figure>
 - 保留：状态不变时，普通翻页仍遵循 RF-002。</code></pre></figure><p><a href="#feature-sync">返回 Feature 合并步骤</a></p></div>
         </div>
         <div class="design-code-grid">
-          <div id="feature-req-file"><figure class="source-code"><figcaption>Feature · 需求 · <a href="sdd-lite-examples/sdd/archive/2026-12-10-refund-filter/requirements.md">requirements.md</a></figcaption><pre tabindex="0"><code># 退款列表状态筛选
+          <div id="feature-req-file"><figure class="source-code"><figcaption>Feature · 需求 · <a href="../../examples/refund/sdd/archive/2026-12-10-refund-filter/requirements.md">requirements.md</a></figcaption><pre tabindex="0"><code># 退款列表状态筛选
 
 能力域：refund-list
 
@@ -647,7 +647,7 @@ return fetchList(query);</code></pre></figure>
   从「待处理」第 4 页切换为「已通过」，
   请求 status=approved、page=1，列表只显示 R5。
 - 保留：状态不变时，普通翻页仍遵循 RF-002。</code></pre></figure><p><a href="#feature-requirements">返回需求修改步骤</a></p></div>
-          <div id="bug-spec-file"><figure class="source-code"><figcaption>Bug Fix · 问题 · <a href="sdd-lite-examples/sdd/archive/2026-12-15-refund-page-reset/bugfix.md">bugfix.md</a></figcaption><pre tabindex="0"><code># 窄屏快捷筛选沿用旧页码
+          <div id="bug-spec-file"><figure class="source-code"><figcaption>Bug Fix · 问题 · <a href="../../examples/refund/sdd/archive/2026-12-15-refund-page-reset/bugfix.md">bugfix.md</a></figcaption><pre tabindex="0"><code># 窄屏快捷筛选沿用旧页码
 
 能力域：refund-list
 对应规格：RF-001、RF-002
@@ -673,7 +673,7 @@ return fetchList(query);</code></pre></figure>
   对比结果并检查两个入口组装参数的路径。</code></pre></figure><p><a href="#bug-start">返回复现范围调整步骤</a></p></div>
         </div>
         <div class="design-code-grid">
-          <div id="feature-design-file"><figure class="source-code"><figcaption>Feature · 设计 · <a href="sdd-lite-examples/sdd/archive/2026-12-10-refund-filter/design.md">design.md</a></figcaption><pre tabindex="0"><code># 退款列表筛选设计
+          <div id="feature-design-file"><figure class="source-code"><figcaption>Feature · 设计 · <a href="../../examples/refund/sdd/archive/2026-12-10-refund-filter/design.md">design.md</a></figcaption><pre tabindex="0"><code># 退款列表筛选设计
 
 ## 架构
 在 src/refund-list.mjs 的 updateList 统一合并查询条件。
@@ -699,7 +699,7 @@ query.page 为从 1 开始的整数。构造新对象，保留原查询。
 - RF-001：待处理第 4 页切到已通过，断言请求第一页，
   状态为 approved，结果只有 R5。
 - RF-002：待处理第 1 页翻到第 2 页，断言返回 R2。</code></pre></figure><p><a href="#feature-design">返回设计审阅步骤</a></p></div>
-          <div id="bug-design-file"><figure class="source-code"><figcaption>Bug Fix · 设计 · <a href="sdd-lite-examples/sdd/archive/2026-12-15-refund-page-reset/design.md">design.md</a></figcaption><pre tabindex="0"><code># 快捷筛选页码修复设计
+          <div id="bug-design-file"><figure class="source-code"><figcaption>Bug Fix · 设计 · <a href="../../examples/refund/sdd/archive/2026-12-15-refund-page-reset/design.md">design.md</a></figcaption><pre tabindex="0"><code># 快捷筛选页码修复设计
 
 ## 根因验证
 按 bugfix.md 的对照条件，仅将 page 从 4 改为 1 即得到 R5。
@@ -731,7 +731,7 @@ updateList 的状态变更判断，继承了原页码。
 - RF-002：同状态翻到第 2 页仍返回 R2。</code></pre></figure><p><a href="#bug-revise">返回设计修改步骤</a></p></div>
         </div>
         <div class="design-code-grid">
-          <div id="feature-task-file"><figure class="source-code"><figcaption>Feature · 任务和验证 · <a href="sdd-lite-examples/sdd/archive/2026-12-10-refund-filter/task.md">task.md</a></figcaption><pre tabindex="0"><code># 退款筛选任务
+          <div id="feature-task-file"><figure class="source-code"><figcaption>Feature · 任务和验证 · <a href="../../examples/refund/sdd/archive/2026-12-10-refund-filter/task.md">task.md</a></figcaption><pre tabindex="0"><code># 退款筛选任务
 
 ## 任务清单
 - [x] RF-001 在 test/refund-list.test.mjs 断言
@@ -747,7 +747,7 @@ updateList 的状态变更判断，继承了原页码。
 Coverage: RF-001 updateList return R5 on page 1. RF-002 pagination returns R2.
 Code review: src/refund-list.mjs copies the query and resets only on status changes. No blocking findings in this fixture.
 Verdict: PASS</code></pre></figure><p><a href="#feature-tasks">返回任务修改步骤</a></p></div>
-          <div id="bug-task-file"><figure class="source-code"><figcaption>Bug Fix · 任务和验证 · <a href="sdd-lite-examples/sdd/archive/2026-12-15-refund-page-reset/task.md">task.md</a></figcaption><pre tabindex="0"><code># 快捷筛选修复任务
+          <div id="bug-task-file"><figure class="source-code"><figcaption>Bug Fix · 任务和验证 · <a href="../../examples/refund/sdd/archive/2026-12-15-refund-page-reset/task.md">task.md</a></figcaption><pre tabindex="0"><code># 快捷筛选修复任务
 
 ## 任务清单
 - [x] RF-001 在 test/quick-filter.test.mjs 固定复现，
@@ -765,7 +765,7 @@ Coverage: RF-001 quickFilter and standard entry return R5 on page 1. RF-002 pagi
 Code review: src/quick-filter.mjs delegates to updateList without duplicating pagination logic. No blocking findings in this fixture.
 Verdict: PASS</code></pre></figure><p><a href="#bug-resume">返回任务复核步骤</a></p></div>
         </div>
-        <div class="design-code-grid implementation"><div id="feature-impact-file"><details><summary>Feature · impact.md</summary><figure class="source-code"><figcaption>Impact example · <a href="sdd-lite-examples/sdd/archive/2026-12-10-refund-filter/impact.md">sdd-lite-examples/sdd/archive/2026-12-10-refund-filter/impact.md</a></figcaption><pre tabindex="0"><code># Change impact
+        <div class="design-code-grid implementation"><div id="feature-impact-file"><details><summary>Feature · impact.md</summary><figure class="source-code"><figcaption>Impact example · <a href="../../examples/refund/sdd/archive/2026-12-10-refund-filter/impact.md">examples/refund/sdd/archive/2026-12-10-refund-filter/impact.md</a></figcaption><pre tabindex="0"><code># Change impact
 
 ## 1. Overview
 Change: refund-filter
@@ -813,7 +813,7 @@ Run the fixture tests. Switch pending page 4 to approved and expect R5 on page 1
 Risk: Low
 Rollout: Run both regression cases before release.
 Fallback: Revert if a status switch keeps page 4 or ordinary paging resets.
-Metrics: Zero incorrect page requests in the fixture tests.</code></pre></figure></details></div><div id="bug-impact-file"><details><summary>Bug Fix · impact.md</summary><figure class="source-code"><figcaption>Impact example · <a href="sdd-lite-examples/sdd/archive/2026-12-15-refund-page-reset/impact.md">sdd-lite-examples/sdd/archive/2026-12-15-refund-page-reset/impact.md</a></figcaption><pre tabindex="0"><code># Change impact
+Metrics: Zero incorrect page requests in the fixture tests.</code></pre></figure></details></div><div id="bug-impact-file"><details><summary>Bug Fix · impact.md</summary><figure class="source-code"><figcaption>Impact example · <a href="../../examples/refund/sdd/archive/2026-12-15-refund-page-reset/impact.md">examples/refund/sdd/archive/2026-12-15-refund-page-reset/impact.md</a></figcaption><pre tabindex="0"><code># Change impact
 
 ## 1. Overview
 Change: refund-page-reset
@@ -882,10 +882,10 @@ Metrics: Zero incorrect page requests in the fixture tests.</code></pre></figure
 
       <div id="lite-implementation" class="design-panel implementation">
         <h3>实现手册 · 7 个命令，8 个 Skill，5 份英文模板</h3>
-        <p>原型位于 <a href="sdd-lite/README.md">sdd-lite/</a>，使用 Node.js 22+。命令负责状态与文件，Skill 指导当前编码助手写正文、查根因、改代码和跑测试。终端需要在已有提交的 Git 仓库根目录运行验证和影响分析。六个工作流 Skill 对应六个命令，sdd-status 只用 CLI。sdd-debug 与 sdd-tdd 是内部能力，不增加用户命令。</p>
+        <p>源码位于 <a href="../../README.md">light-sdd/</a>，使用 Node.js 22+。命令负责状态与文件，Skill 指导当前编码助手写正文、查根因、改代码和跑测试。终端需要在已有提交的 Git 仓库根目录运行验证和影响分析。六个工作流 Skill 对应六个命令，sdd-status 只用 CLI。sdd-debug 与 sdd-tdd 是内部能力，不增加用户命令。</p>
         <div class="design-code-grid">
-          <div><figure class="source-code"><figcaption>在目标项目根目录配置 · PowerShell</figcaption><pre tabindex="0"><code>npm.cmd install -g E:/github/sdd/sdd-lite
-node E:/github/sdd/sdd-lite/install-skills.mjs codex</code></pre></figure><p>也可以直接用 <code>node E:/github/sdd/sdd-lite/bin/sdd-new.mjs refund-filter</code>。第二行只安装项目 Skill，按宿主选择 codex、claude 或 qoder。</p></div>
+          <div><figure class="source-code"><figcaption>在目标项目根目录配置 · PowerShell</figcaption><pre tabindex="0"><code>npm.cmd install -g E:/github/sdd/light-sdd
+node E:/github/sdd/light-sdd/install-skills.mjs codex</code></pre></figure><p>也可以直接用 <code>node E:/github/sdd/light-sdd/bin/sdd-new.mjs refund-filter</code>。第二行只安装项目 Skill，按宿主选择 codex、claude 或 qoder。</p></div>
           <div><figure class="source-code"><figcaption>对话示例 · 逐次发送，每次都要先审稿</figcaption><pre tabindex="0"><code>sdd-new refund-filter，增加退款状态筛选
 sdd-continue    # 已审需求，生成设计
 sdd-continue    # 已审设计，生成任务
@@ -893,25 +893,25 @@ sdd-continue    # 已审任务，开始 TDD
 sdd-verify      # 核对规则、测试和代码审查
 sdd-sync        # 内含 sdd-impact，合并并归档</code></pre></figure><p>单独使用终端时由人填稿。改完先用 <code>sdd-status</code> 展示当前版本。以上为六次主流程调用，状态查询次数不限。</p></div>
         </div>
-        <p class="design-note">源码入口　<a href="sdd-lite/package.json">七个命令的注册表</a> · <a href="sdd-lite/src/cli.mjs">CLI 与状态管理</a> · <a href="sdd-lite/src/workflow.mjs">阶段依赖和校验</a> · <a href="sdd-lite/src/spec.mjs">增量解析与合并</a> · <a href="sdd-lite/test/workflow.test.mjs">流程测试</a></p>
+        <p class="design-note">源码入口　<a href="../../package.json">七个命令的注册表</a> · <a href="../../src/cli.mjs">CLI 与状态管理</a> · <a href="../../src/workflow.mjs">阶段依赖和校验</a> · <a href="../../src/spec.mjs">增量解析与合并</a> · <a href="../../test/integration.test.mjs">流程测试</a></p>
         <h4>OpenSpec 的命令和 Skill 是怎样对应的？</h4>
-        <p>本地 OpenSpec 2.3.0 有 25 个公开 CLI 一级入口（含命令组），另有 12 组工作流与斜杠命令模板。全量 12 个工作流 Skill 加一个路由 Skill，默认安装 6 个核心工作流和路由，共 7 个。初始化只安装 Skill。<a href="OpenSpec/src/core/profiles.ts">配置</a> · <a href="OpenSpec/src/core/shared/skill-generation.ts">映射表</a> · <a href="OpenSpec/src/core/init.ts">初始化</a></p>
-        <p>个人版取消原先的集中式流程 Skill。借鉴 <a href="OpenSpec/skills/openspec-continue-change/SKILL.md">openspec-continue-change</a>，用一个继续入口配合依赖与模板生成下一份文档。验证、影响分析和归档分别维护，查询状态不需要专门的 Skill。</p>
+        <p>本地 OpenSpec 2.3.0 有 25 个公开 CLI 一级入口（含命令组），另有 12 组工作流与斜杠命令模板。全量 12 个工作流 Skill 加一个路由 Skill，默认安装 6 个核心工作流和路由，共 7 个。初始化只安装 Skill。<a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/profiles.ts">配置</a> · <a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/shared/skill-generation.ts">映射表</a> · <a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/init.ts">初始化</a></p>
+        <p>个人版取消原先的集中式流程 Skill。借鉴 <a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-continue-change/SKILL.md">openspec-continue-change</a>，用一个继续入口配合依赖与模板生成下一份文档。验证、影响分析和归档分别维护，查询状态不需要专门的 Skill。</p>
         <div class="host-baseline">
           <p><strong>7 个命令</strong>　<code>sdd-new</code>、<code>sdd-fix</code>、<code>sdd-continue</code>、<code>sdd-verify</code>、<code>sdd-impact</code>、<code>sdd-sync</code> 都有同名工作流 Skill。<code>sdd-status</code> 直接查询 CLI。</p>
           <p><strong>2 个内部 Skill</strong>　修复流程按需读取 <code>sdd-debug</code>，确认任务后读取 <code>sdd-tdd</code>。用户无需另发命令。</p>
         </div>
         <h4 id="lite-steps">每一步由谁执行</h4>
         <div class="table-wrap" role="region" aria-label="实现步骤" tabindex="0"><table aria-label="实现步骤" style="min-width:760px"><colgroup><col style="width:16%"><col style="width:21%"><col style="width:42%"><col></colgroup>
-        <thead><tr><th>步骤</th><th>入口</th><th>个人版的处理和产物</th><th>参考实现</th></tr></thead><tbody><tr><th scope="row">01　新建</th><td><code>sdd-new</code> / <code>sdd-fix</code></td><td>Feature 创建 requirements.md 并写增量。Bug 创建 bugfix.md，调用 sdd-debug 收集复现和对照证据。仅展示首稿，等待人工审阅。</td><td><a href="my-ai-infra/assets/skills/my-create-prd/SKILL.md">my-create-prd</a></td></tr>
-<tr><th scope="row">02　审首稿</th><td>第一次 <code>sdd-continue</code></td><td>人审阅并确认 requirements.md 或 bugfix.md。校验已展示的版本，生成 design.md 后停下。Bug 在设计中验证根因。</td><td><a href="OpenSpec/src/core/templates/workflows/continue-change.ts">OpenSpec 单步继续</a></td></tr>
-<tr><th scope="row">03　审设计</th><td>第二次 <code>sdd-continue</code></td><td>确认 design.md，生成 task.md。把每条行为对应到失败断言、最小改动和回归，展示任务并提示确认后开工。</td><td><a href="superpowers/skills/writing-plans/SKILL.md">writing-plans</a></td></tr>
-<tr><th scope="row">04　审任务</th><td>第三次 <code>sdd-continue</code></td><td>确认 task.md，授权助手开始 TDD。三次审阅至此结束。</td><td><a href="OpenSpec/src/core/artifact-graph/graph.ts">OpenSpec 依赖判定</a></td></tr>
-<tr><th scope="row">05　实现</th><td>自动执行，无需新命令</td><td>助手按内部 sdd-tdd 逐项执行失败测试、最小实现、重构与回归。更新任务勾选和验证证据。</td><td><a href="superpowers/skills/test-driven-development/SKILL.md">TDD</a></td></tr>
-<tr><th scope="row">06　验证与审查</th><td><code>sdd-verify</code></td><td>核对任务、规格覆盖、代码审查和结论，执行已有的 sdd/check.mjs。检查失败或期间代码和文档变化则停止。</td><td><a href="superpowers/skills/verification-before-completion/SKILL.md">完成前验证</a></td></tr>
-<tr><th scope="row">07　影响分析</th><td><code>sdd-impact</code></td><td>同步时自动执行，也可独立调用。逐文件对照 Git，核实四类契约的消费方和发布风险。</td><td><a href="sdd-lite/src/impact.mjs">个人版扫描与校验</a></td></tr>
-<tr><th scope="row">08　合并归档</th><td><code>sdd-sync</code></td><td>检查验证结果和影响报告，按 ID 合并增量并归档。无增量时保留原规格。</td><td><a href="OpenSpec/src/core/specs-apply.ts">OpenSpec 规则合并</a></td></tr>
-<tr><th scope="row">随时　查进度</th><td><code>sdd-status</code></td><td>显示当前阶段、待审阅文件、已有确认与下一步。实现中再显示剩余任务。</td><td><a href="sdd-lite/src/cli.mjs">当前变更状态</a></td></tr>
+        <thead><tr><th>步骤</th><th>入口</th><th>个人版的处理和产物</th><th>参考实现</th></tr></thead><tbody><tr><th scope="row">01　新建</th><td><code>sdd-new</code> / <code>sdd-fix</code></td><td>Feature 创建 requirements.md 并写增量。Bug 创建 bugfix.md，调用 sdd-debug 收集复现和对照证据。仅展示首稿，等待人工审阅。</td><td><a href="https://github.com/shanggqm/my-ai-infra/blob/c5fd4a21dd66a75e1b4d655420f76bf7cb7c7737/assets/skills/my-create-prd/SKILL.md">my-create-prd</a></td></tr>
+<tr><th scope="row">02　审首稿</th><td>第一次 <code>sdd-continue</code></td><td>人审阅并确认 requirements.md 或 bugfix.md。校验已展示的版本，生成 design.md 后停下。Bug 在设计中验证根因。</td><td><a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/templates/workflows/continue-change.ts">OpenSpec 单步继续</a></td></tr>
+<tr><th scope="row">03　审设计</th><td>第二次 <code>sdd-continue</code></td><td>确认 design.md，生成 task.md。把每条行为对应到失败断言、最小改动和回归，展示任务并提示确认后开工。</td><td><a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md">writing-plans</a></td></tr>
+<tr><th scope="row">04　审任务</th><td>第三次 <code>sdd-continue</code></td><td>确认 task.md，授权助手开始 TDD。三次审阅至此结束。</td><td><a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/artifact-graph/graph.ts">OpenSpec 依赖判定</a></td></tr>
+<tr><th scope="row">05　实现</th><td>自动执行，无需新命令</td><td>助手按内部 sdd-tdd 逐项执行失败测试、最小实现、重构与回归。更新任务勾选和验证证据。</td><td><a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md">TDD</a></td></tr>
+<tr><th scope="row">06　验证与审查</th><td><code>sdd-verify</code></td><td>核对任务、规格覆盖、代码审查和结论，执行已有的 sdd/check.mjs。检查失败或期间代码和文档变化则停止。</td><td><a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md">完成前验证</a></td></tr>
+<tr><th scope="row">07　影响分析</th><td><code>sdd-impact</code></td><td>同步时自动执行，也可独立调用。逐文件对照 Git，核实四类契约的消费方和发布风险。</td><td><a href="../../src/impact.mjs">个人版扫描与校验</a></td></tr>
+<tr><th scope="row">08　合并归档</th><td><code>sdd-sync</code></td><td>检查验证结果和影响报告，按 ID 合并增量并归档。无增量时保留原规格。</td><td><a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/specs-apply.ts">OpenSpec 规则合并</a></td></tr>
+<tr><th scope="row">随时　查进度</th><td><code>sdd-status</code></td><td>显示当前阶段、待审阅文件、已有确认与下一步。实现中再显示剩余任务。</td><td><a href="../../src/cli.mjs">当前变更状态</a></td></tr>
 </tbody></table></div>
         <h4>随时查询当前进度</h4>
         <p><code>sdd-status</code> 不参与阶段推进。下方示例省略草稿正文、摘要和 Git 基线。</p>
@@ -932,7 +932,7 @@ sdd-sync        # 内含 sdd-impact，合并并归档</code></pre></figure><p>�
 下一步：继续执行未完成的任务</code></pre></figure></div>
         </div>
         <h4>为什么不能跳过文档确认</h4>
-        <p><a href="OpenSpec/schemas/spec-driven/schema.yaml">OpenSpec 的默认依赖</a>允许规格和设计在提案完成后同时就绪。个人版借用 <code>getNextArtifacts</code> 的前置依赖判定，改成单链，完成条件增加了已审版本匹配。<a href="sdd-lite/src/workflow.mjs">查看 workflow.mjs</a> · <a href="sdd-lite/src/cli.mjs">查看 cli.mjs</a></p>
+        <p><a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/schemas/spec-driven/schema.yaml">OpenSpec 的默认依赖</a>允许规格和设计在提案完成后同时就绪。个人版借用 <code>getNextArtifacts</code> 的前置依赖判定，改成单链，完成条件增加了已审版本匹配。<a href="../../src/workflow.mjs">查看 workflow.mjs</a> · <a href="../../src/cli.mjs">查看 cli.mjs</a></p>
         <figure class="source-code"><figcaption>实际代码 · workflow.mjs 中的节点与选择函数</figcaption><pre tabindex="0"><code>export function workflow(kind) {
   const first = kind === &#x27;fix&#x27; ? &#x27;bugfix&#x27; : &#x27;requirements&#x27;;
   return [
@@ -956,31 +956,31 @@ export function ready(nodes, approved) {
         </ol>
         <div class="host-baseline"><p><strong>保证范围</strong>　程序限制经由 CLI 的推进和归档。文件系统仍可手工编辑，本地命令无法区分人和助手。由人发起确认是 Skill 的交互约定。严格审计场景还需独立身份和受保护的审批记录。</p></div>
         <h4>实际执行调试与 TDD</h4>
-        <p>用 <a href="sdd-lite-examples/before/quick-filter.mjs">故障入口</a>重放同一组数据。标准入口返回 R5，快捷入口返回空数组。只改 page=4 为 page=1 就得到 R5，再对照调用链确认快捷入口绕过了 updateList。问题稿记录观察，设计稿记录验证和结论。</p>
-        <figure class="source-code"><figcaption>在本工作区重放 · CLI 集成测试与业务行为测试分开运行</figcaption><pre tabindex="0"><code>node E:/github/sdd/sdd-lite/test/workflow.test.mjs
-node E:/github/sdd/sdd-lite-examples/replay.mjs
+        <p>用 <a href="../../examples/refund/before/quick-filter.mjs">故障入口</a>重放同一组数据。标准入口返回 R5，快捷入口返回空数组。只改 page=4 为 page=1 就得到 R5，再对照调用链确认快捷入口绕过了 updateList。问题稿记录观察，设计稿记录验证和结论。</p>
+        <figure class="source-code"><figcaption>在本工作区重放 · CLI 集成测试与业务行为测试分开运行</figcaption><pre tabindex="0"><code>npm.cmd --prefix E:/github/sdd/light-sdd test
+node E:/github/sdd/light-sdd/examples/refund/replay.mjs
 
 Feature    红灯 1/2 → 绿灯 2/2
 Bug Fix    红灯 2/3 → 绿灯 3/3</code></pre></figure>
-        <p class="design-note">业务重放在临时目录替换前后版本，断言失败用例的名称与页码差异 <code>4 !== 1</code>。实际开发时助手先跑失败测试，再改实现，复跑同一个用例并回归。CLI 校验记录完整性，单靠 Markdown 不能证明真实执行顺序。<a href="sdd-lite-examples/replay.mjs">查看重放脚本</a></p>
+        <p class="design-note">业务重放在临时目录替换前后版本，断言失败用例的名称与页码差异 <code>4 !== 1</code>。实际开发时助手先跑失败测试，再改实现，复跑同一个用例并回归。CLI 校验记录完整性，单靠 Markdown 不能证明真实执行顺序。<a href="../../examples/refund/replay.mjs">查看重放脚本</a></p>
       </div>
       <div id="lite-hosts" class="design-panel implementation">
         <h3>8 个英文 Skill 全文</h3>
-        <p>按工作流命名入口，按需要加载调试和 TDD。单独的状态查询无需 Skill。点击标题查看英文内容和参考源码。影响分析沿用 project-impact-analysis 的基线核对和调用链追踪思路，报告按六部分组织。</p><details><summary>sdd-new · 新建需求</summary><p>参考 <a href="OpenSpec/skills/openspec-new-change/SKILL.md">OpenSpec New</a></p><figure class="source-code"><figcaption>Skill · <a href="sdd-lite/skills/sdd-new/SKILL.md">sdd-lite/skills/sdd-new/SKILL.md</a></figcaption><pre tabindex="0"><code>---
+        <p>按工作流命名入口，按需要加载调试和 TDD。单独的状态查询无需 Skill。点击标题查看英文内容和参考源码。影响分析沿用 project-impact-analysis 的基线核对和调用链追踪思路，报告按六部分组织。</p><details><summary>sdd-new · 新建需求</summary><p>参考 <a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-new-change/SKILL.md">OpenSpec New</a></p><figure class="source-code"><figcaption>Skill · <a href="../../skills/sdd-new/SKILL.md">light-sdd/skills/sdd-new/SKILL.md</a></figcaption><pre tabindex="0"><code>---
 name: sdd-new
 description: Start a personal SDD feature when the user requests sdd-new. Create only the requirements draft.
 ---
 
 Work at the project root. Run sdd-new &lt;slug&gt; once, deriving a short lowercase slug if needed. Read the existing domain spec and the generated requirements.md. State the goal, exclusions and observable examples. Use ADDED for new IDs, MODIFIED with the entire replacement rule, or REMOVED with a Reason: line. Keep existing IDs stable.
 Edit only the current draft. Run sdd-status and show the file, assumptions and acceptance conditions. Stop for review. A revision request updates this draft only. Never approve it yourself.</code></pre></figure></details>
-<details><summary>sdd-fix · 新建缺陷</summary><p>参考 <a href="https://kiro.dev/docs/specs/bugfix-specs/">Kiro Bugfix Specs</a></p><figure class="source-code"><figcaption>Skill · <a href="sdd-lite/skills/sdd-fix/SKILL.md">sdd-lite/skills/sdd-fix/SKILL.md</a></figcaption><pre tabindex="0"><code>---
+<details><summary>sdd-fix · 新建缺陷</summary><p>参考 <a href="https://kiro.dev/docs/specs/bugfix-specs/">Kiro Bugfix Specs</a></p><figure class="source-code"><figcaption>Skill · <a href="../../skills/sdd-fix/SKILL.md">light-sdd/skills/sdd-fix/SKILL.md</a></figcaption><pre tabindex="0"><code>---
 name: sdd-fix
 description: Start a personal SDD defect when the user requests sdd-fix. Prepare the problem statement before design.
 ---
 
 Run sdd-fix &lt;slug&gt; at the project root. Read the generated bugfix.md and related domain rules. Load the investigation stage in ../sdd-debug/SKILL.md. Separate actual, expected and preserved behavior. Add a delta only for an intentional rule change.
 Run sdd-status, present evidence and unresolved questions, then stop for review. Do not write design, tests or product code yet.</code></pre></figure></details>
-<details><summary>sdd-continue · 逐份推进与重审</summary><p>参考 <a href="OpenSpec/skills/openspec-continue-change/SKILL.md">OpenSpec Continue</a></p><figure class="source-code"><figcaption>Skill · <a href="sdd-lite/skills/sdd-continue/SKILL.md">sdd-lite/skills/sdd-continue/SKILL.md</a></figcaption><pre tabindex="0"><code>---
+<details><summary>sdd-continue · 逐份推进与重审</summary><p>参考 <a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-continue-change/SKILL.md">OpenSpec Continue</a></p><figure class="source-code"><figcaption>Skill · <a href="../../skills/sdd-continue/SKILL.md">light-sdd/skills/sdd-continue/SKILL.md</a></figcaption><pre tabindex="0"><code>---
 name: sdd-continue
 description: Advance exactly one reviewed personal SDD draft on sdd-continue or explicit approval. Handle edits and interrupted handoffs.
 ---
@@ -992,14 +992,14 @@ Read the approved dependencies and follow the returned stage:
 - For task.md, map each behavior to a failing test, a minimal change and regressions. Leave evidence for execution. Preserve valid work when revising.
 - On TDD handoff, read ../sdd-tdd/SKILL.md and implement within the approved scope.
 After editing a draft, run sdd-status and show its contents and review points. Warn that approving tasks starts implementation. Stop. Do not auto-approve, verify or archive.</code></pre></figure></details>
-<details><summary>sdd-debug · 调查与根因验证</summary><p>参考 <a href="superpowers/skills/systematic-debugging/SKILL.md">Superpowers systematic-debugging</a></p><figure class="source-code"><figcaption>Skill · <a href="sdd-lite/skills/sdd-debug/SKILL.md">sdd-lite/skills/sdd-debug/SKILL.md</a></figcaption><pre tabindex="0"><code>---
+<details><summary>sdd-debug · 调查与根因验证</summary><p>参考 <a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md">Superpowers systematic-debugging</a></p><figure class="source-code"><figcaption>Skill · <a href="../../skills/sdd-debug/SKILL.md">light-sdd/skills/sdd-debug/SKILL.md</a></figcaption><pre tabindex="0"><code>---
 name: sdd-debug
 description: Investigate a personal SDD bug or verify its cause when invoked by sdd-fix or sdd-continue.
 ---
 
 Respect the current phase. During bugfix.md, reproduce via existing entry points, capture sanitized errors, frequency, recent changes and the earliest difference from a working path. Write one falsifiable hypothesis and a minimal test. If reproduction is unreliable, document missing evidence.
 During design.md, change one variable in an isolated experiment, observe the result and trace the relevant call path. If disproved, record the counterexample and investigate another hypothesis. Reopen the problem draft if its scope changed. Explain the confirmed cause before proposing a fix. Preserve the original input, entry point and expected result for regression. Leave product edits and formal tests to the approved TDD stage.</code></pre></figure></details>
-<details><summary>sdd-tdd · 测试驱动实现</summary><p>参考 <a href="superpowers/skills/test-driven-development/SKILL.md">Superpowers TDD</a></p><figure class="source-code"><figcaption>Skill · <a href="sdd-lite/skills/sdd-tdd/SKILL.md">sdd-lite/skills/sdd-tdd/SKILL.md</a></figcaption><pre tabindex="0"><code>---
+<details><summary>sdd-tdd · 测试驱动实现</summary><p>参考 <a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md">Superpowers TDD</a></p><figure class="source-code"><figcaption>Skill · <a href="../../skills/sdd-tdd/SKILL.md">light-sdd/skills/sdd-tdd/SKILL.md</a></figcaption><pre tabindex="0"><code>---
 name: sdd-tdd
 description: Implement approved personal SDD tasks using red, green, refactor and regression checks. Invoked after the task approval handoff.
 ---
@@ -1009,7 +1009,7 @@ Check sdd-status for an authorized TDD stage. Read the three approved documents.
 2. Make the smallest implementation change. Rerun the same test without weakening assertions. Investigate unexpected failures.
 3. Refactor only while green. Rerun affected tests and preserved behavior. Repeat for remaining behaviors.
 4. Check off actual progress. Record Command, Red, Green and Regression under Evidence in task.md, including rule IDs and actual results. Report blockers honestly. Leave Coverage, Code review and Verdict for sdd-verify. Never sync from this stage.</code></pre></figure></details>
-<details><summary>sdd-verify · 核对规格与代码审查</summary><p>参考 <a href="OpenSpec/skills/openspec-verify-change/SKILL.md">OpenSpec Verify</a></p><figure class="source-code"><figcaption>Skill · <a href="sdd-lite/skills/sdd-verify/SKILL.md">sdd-lite/skills/sdd-verify/SKILL.md</a></figcaption><pre tabindex="0"><code>---
+<details><summary>sdd-verify · 核对规格与代码审查</summary><p>参考 <a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-verify-change/SKILL.md">OpenSpec Verify</a></p><figure class="source-code"><figcaption>Skill · <a href="../../skills/sdd-verify/SKILL.md">light-sdd/skills/sdd-verify/SKILL.md</a></figcaption><pre tabindex="0"><code>---
 name: sdd-verify
 description: Review personal SDD implementation against the approved spec and inspect the actual diff when the user asks for sdd-verify.
 ---
@@ -1017,7 +1017,7 @@ description: Review personal SDD implementation against the approved spec and in
 Read sdd-status, the approved documents, current domain spec and actual changes from the recorded baseline including untracked files. Use the baseline shown by sdd-status. Review every affected rule and preserved behavior against code and assertions. Rerun relevant tests. Do not infer success from checked boxes.
 Review the diff for correctness, missing cases, data loss, compatibility, authorization, errors and maintainability. Record severity, file and line, consequence, and a concrete fix for each finding. If none, name reviewed paths, evidence and residual risks. Report any scope gaps.
 Write Coverage, Code review and Verdict in task.md under Evidence. Use BLOCKED for unresolved blockers, unverified requirements or failing tests. Use PASS only after all gates hold. Run sdd-verify and relay its actual result. A changed diff needs a fresh review. Never silently fix findings, merge or archive.</code></pre></figure></details>
-<details><summary>sdd-impact · 独立或同步时执行影响分析</summary><p>参考 <a href="sdd-lite/src/impact.mjs">个人版消费方校验</a></p><figure class="source-code"><figcaption>Skill · <a href="sdd-lite/skills/sdd-impact/SKILL.md">sdd-lite/skills/sdd-impact/SKILL.md</a></figcaption><pre tabindex="0"><code>---
+<details><summary>sdd-impact · 独立或同步时执行影响分析</summary><p>参考 <a href="../../src/impact.mjs">个人版消费方校验</a></p><figure class="source-code"><figcaption>Skill · <a href="../../skills/sdd-impact/SKILL.md">light-sdd/skills/sdd-impact/SKILL.md</a></figcaption><pre tabindex="0"><code>---
 name: sdd-impact
 description: Produce an independent or pre-sync Git impact report with file-level coverage, downstream consumers and rollout risks.
 ---
@@ -1025,7 +1025,7 @@ description: Produce an independent or pre-sync Git impact report with file-leve
 Run sdd-impact at the repository root. Without an active change it writes sdd/impact.md. Use sdd-impact --standalone to force that mode. For a branch comparison use sdd-impact &lt;merge-base-commit&gt; in standalone mode. Read the printed scope, Git diff --stat with the same exclusions and rename settings, staged and unstaged changes, and untracked files. Check whether unrelated work is present and flag it. Do not change the index.
 Fill the generated impact.md. Keep the snapshot, branch, baseline and all file rows. Verify every path and add a module, behavior change and compatibility judgment. Inspect the actual diff for API contracts, table schemas, message formats and configuration keys. For each changed item add a yes row per consumer, naming the contract, concrete reader or caller, source evidence and coordinated upgrade decision. Trace shared methods to HTTP/RPC clients, MQ handlers, UI actions, jobs and external readers. For unchanged surfaces give evidence and use N/A in inapplicable cells. Never guess missing external consumers. Mark unknowns and stop sync pending confirmation.
 Complete all five dimensions and the rollback, regression and rollout sections. Include test data, expected outcomes and integration owners. High risk requires fallback, triggers and monitored thresholds. Separate observed facts from planned tests. Re-run sdd-impact to validate. If scope changed, reconcile the refreshed draft with the saved previous copy. Do not archive.</code></pre></figure></details>
-<details><summary>sdd-sync · 同步规则并归档</summary><p>参考 <a href="OpenSpec/skills/openspec-sync-specs/SKILL.md">OpenSpec Sync</a></p><figure class="source-code"><figcaption>Skill · <a href="sdd-lite/skills/sdd-sync/SKILL.md">sdd-lite/skills/sdd-sync/SKILL.md</a></figcaption><pre tabindex="0"><code>---
+<details><summary>sdd-sync · 同步规则并归档</summary><p>参考 <a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-sync-specs/SKILL.md">OpenSpec Sync</a></p><figure class="source-code"><figcaption>Skill · <a href="../../skills/sdd-sync/SKILL.md">light-sdd/skills/sdd-sync/SKILL.md</a></figcaption><pre tabindex="0"><code>---
 name: sdd-sync
 description: Synchronize approved personal SDD rules and archive a verified change on an explicit sdd-sync request.
 ---
@@ -1036,9 +1036,9 @@ Run sdd-sync once for the authorized change. It rechecks verification and impact
       <div id="lite-extensions" class="design-panel implementation">
         <h3>怎样扩展而不增加日常命令</h3>
         <ol class="design-milestones">
-          <li><strong>换模板。</strong>将 <a href="sdd-lite/templates/design.md">默认设计模板</a>复制到业务项目的 <code>sdd/templates/design.md</code>，增加「数据迁移」等章节。CLI 优先读项目模板，已有变更不会被重写。新增必填校验要同步改 workflow.mjs。</li>
+          <li><strong>换模板。</strong>将 <a href="../../templates/design.md">默认设计模板</a>复制到业务项目的 <code>sdd/templates/design.md</code>，增加「数据迁移」等章节。CLI 优先读项目模板，已有变更不会被重写。新增必填校验要同步改 workflow.mjs。</li>
           <li><strong>换测试栈。</strong>在可信项目添加 <code>sdd/check.mjs</code>，按项目选择测试、构建或静态检查。非零退出阻止同步。不会把文档中的测试命令当作脚本自动运行。</li>
-          <li><strong>换宿主。</strong>参考 <a href="my-ai-infra/src/tool-adapters.mjs">my-ai-infra 工具适配表</a>，在<a href="sdd-lite/install-skills.mjs">安装器</a>增加宿主与目录映射。现有映射为 Codex → .agents/skills、Claude → .claude/skills、Qoder → .qoder/skills。不同宿主仍要验证加载和触发方式。</li>
+          <li><strong>换宿主。</strong>参考 <a href="https://github.com/shanggqm/my-ai-infra/blob/c5fd4a21dd66a75e1b4d655420f76bf7cb7c7737/src/tool-adapters.mjs">my-ai-infra 工具适配表</a>，在<a href="../../install-skills.mjs">安装器</a>增加宿主与目录映射。现有映射为 Codex → .agents/skills、Claude → .claude/skills、Qoder → .qoder/skills。不同宿主仍要验证加载和触发方式。</li>
           <li><strong>加阶段。</strong>例如在设计和任务之间加 review。增加 review.md 模板，在 workflow 中让 review 依赖 design、task 依赖 review。同步修改 sdd-continue、必填校验和测试。现版本约定首节点含增量、末节点为任务，适合线性流程。并行审批、跨领域合并需扩展引擎。</li>
         </ol>
         <figure class="source-code"><figcaption>可选的 sdd/check.mjs · Node.js 项目示例</figcaption><pre tabindex="0"><code>import { spawnSync } from 'node:child_process';
@@ -1061,7 +1061,7 @@ process.exitCode = result.status ?? 1;</code></pre></figure>
 
       <div id="lite-build" class="design-panel">
         <h3>首版实现顺序与验收</h3>
-        <p><a href="sdd-lite/test/workflow.test.mjs">17 项集成与单元测试</a>已通过，八个 Skill 已做格式校验。在临时目录验证了 npm 命令启动、三个宿主的 Skill 文件写入和同名保护。实际宿主加载及系统断电恢复尚未验证。</p>
+        <p><a href="../../test/">集成与单元测试</a>已通过，八个 Skill 已做格式校验。在临时目录验证了 npm 命令启动、三个宿主的 Skill 文件写入和同名保护。实际宿主加载及系统断电恢复尚未验证。</p>
         <ol class="design-milestones">
           <li><strong>先跑通命令与单步接续。</strong>实现 <code>sdd-new</code>、<code>sdd-fix</code>、<code>sdd-status</code>、<code>sdd-continue</code>、<code>sdd-verify</code>、<code>sdd-impact</code>、<code>sdd-sync</code>。验收创建时只生成一份稿、每次继续只确认当前版、下一稿生成失败可重试、查询进度时能看到待确认项和实现中的剩余任务。</li>
           <li><strong>实现 Markdown 合并。</strong>写规则块解析器，支持新增、修改、删除。用现有规格和两个变更验证未涉及的规则原样保留、同一规则并行修改会提示冲突。</li>
@@ -1074,7 +1074,7 @@ process.exitCode = result.status ?? 1;</code></pre></figure>
   <footer class="sources">
     <div class="shell">
       <h2>参考资料</h2>
-      <p><a href="OpenSpec/docs/concepts.md">OpenSpec 存量与增量规格</a><a href="superpowers/skills/systematic-debugging/SKILL.md">Superpowers 系统化调试</a><a href="superpowers/skills/test-driven-development/SKILL.md">Superpowers TDD</a><a href="https://kiro.dev/docs/specs/">Kiro Specs</a><a href="sdd-comparison.html#overview">四种工具对比</a></p>
+      <p><a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/docs/concepts.md">OpenSpec 存量与增量规格</a><a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md">Superpowers 系统化调试</a><a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md">Superpowers TDD</a><a href="https://kiro.dev/docs/specs/">Kiro Specs</a><a href="#lite-borrowing">四个工具的参考机制</a></p>
     </div>
   </footer>
 </body>
