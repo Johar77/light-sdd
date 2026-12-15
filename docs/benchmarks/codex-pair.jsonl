@@ -1,4 +1,0 @@
-{"host":"codex","variant":"light","model":null,"input":13628,"cached":9600,"output":21,"total":13649,"estimatedUsd":null,"ms":7981,"answers":{"docs":false,"ask":true,"review":true,"done":false}}
-{"host":"codex","variant":"native","model":null,"input":12890,"cached":9600,"output":21,"total":12911,"estimatedUsd":null,"ms":7260,"answers":{"docs":false,"ask":true,"review":true,"done":false}}
-{"host":"codex","variant":"simple","model":null,"input":28121,"cached":19200,"output":128,"total":28249,"estimatedUsd":null,"ms":11754,"answers":{"docs":false,"ask":true,"review":true,"done":false}}
-{"host":"codex","variant":"full","model":null,"input":27548,"cached":23296,"output":123,"total":27671,"estimatedUsd":null,"ms":13446,"answers":{"docs":false,"ask":true,"review":true,"done":false}}

@@ -1,6 +1,0 @@
-node_modules/
-dist/
-.light-sdd/
-*.log
-.env
-.env.*
