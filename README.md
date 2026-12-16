@@ -52,7 +52,7 @@ sdd uninstall
 
 ## 一次变更
 
-工作流命令从当前目录向上定位 Git 工作树根目录。多仓库父目录下请指定目标，例如 `sdd-new refund-filter --project .\light-sdd`。已有非 Git 项目可用 --project 指向包含 sdd/ 的目录做规划。验证和归档需要 Git 提交。报告统计完整工作区差异。
+工作流命令从当前目录向上定位 Git 工作树根目录，首次建稿时在该根目录下创建 `sdd/`，首稿写入 `sdd/changes/<name>/`。多仓库父目录下请指定目标，例如 `sdd-new refund-filter --project .\light-sdd`。非 Git 项目可用 `--project` 显式指定根目录，首次建稿时同样会创建 `sdd/`。验证和归档需要 Git 提交。报告统计完整工作区差异。
 
 | 你执行的操作 | 助手或开发者完成的工作 |
 | --- | --- |

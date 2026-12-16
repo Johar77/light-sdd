@@ -60,7 +60,7 @@ export function main(cmd, args) {
     const maxArgs = required || cmd === 'impact' ? 1 : 0;
     if (args.length > maxArgs || (required && !args[0]))
       throw Error('用法：' + help);
-    process.chdir(projectRoot(values.project));
+    process.chdir(projectRoot(values.project, { allowUninitialized: required || cmd === 'status' }));
     console.log('项目根：' + process.cwd());
     if (cmd === 'status' && !exists('sdd/.local')) return run(cmd);
     locked(() => run(cmd, args[0]));

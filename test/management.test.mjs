@@ -27,22 +27,32 @@ function fixture(t) {
 }
 
 test('subdirectory and explicit project share one workflow root', t => {
-  const { path, cli, cwd } = fixture(t);
+  const { path, cli, cwd, write, read } = fixture(t);
   fs.mkdirSync(path('src'));
+  const previousDraft = '.superpowers/sdd/previous/bugfix.md';
+  write(previousDraft, 'previous draft');
   assert.ok(cli('sdd-new', ['update'], path('src')).includes(path('sdd/changes/update/requirements.md')));
   assert.match(cli('sdd-status', ['--project', cwd]), /当前变更：update/);
+  assert.ok(cli('sdd-fix', ['fix-flow', '--project', cwd], path('.superpowers/sdd'))
+    .includes(path('sdd/changes/fix-flow/bugfix.md')));
+  assert.equal(read(previousDraft), 'previous draft');
+  assert.deepEqual(fs.readdirSync(path('.superpowers/sdd')), ['previous']);
   cli('sdd-new', ['other', '--project', path('src')], cwd, 1);
   assert.ok(!fs.existsSync(path('src/sdd')));
 });
 
-test('outside Git only explicit legacy roots may plan and missing roots have no side effects', t => {
-  const { cli, path, cwd } = fixture(t);
+test('first draft outside Git creates sdd only at an explicit directory', t => {
+  const { cli, path, cwd, write } = fixture(t);
   fs.renameSync(path('.git'), path('not-git'));
+  write('src/input.txt', 'outside Git');
   cli('sdd-new', ['example'], cwd, 1);
+  cli('sdd-new', ['example', '--project', path('src/input.txt')], cwd, 1);
+  assert.match(cli('sdd-status', ['--project', cwd], path('src')), /当前没有变更/);
   assert.ok(!fs.existsSync(path('sdd')));
-  fs.mkdirSync(path('sdd'));
-  cli('sdd-new', ['example', '--project', cwd]);
+  cli('sdd-new', ['example', '--project', cwd], path('src'));
   assert.ok(fs.existsSync(path('sdd/changes/example/requirements.md')));
+  assert.ok(fs.existsSync(path('sdd/.local/example.json')));
+  assert.ok(!fs.existsSync(path('src/sdd')));
 });
 
 test('shared skills, idempotence, scoped uninstall and local changes', t => {

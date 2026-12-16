@@ -128,7 +128,7 @@ Get-Item .\.agents\skills\sdd-new\SKILL.md</pre>
 <tr><td>业务文件</td><td>P/sdd/changes/&lt;name&gt;/requirements.md、P/sdd/.local/active、P/sdd/specs/ 和 P/sdd/archive/。模板优先 P/sdd/templates/，缺失时读 B/templates/。</td></tr></tbody></table>
 <h3>执行顺序和边界</h3>
 <ol><li>先处理帮助、版本和纯安装命令。业务命令先解析 P，再获取 P 下的锁，所有读写和 Git 子进程共享 P。建议在 CLI 入口统一切换一次工作目录，复用现有相对路径实现。</li>
-<li>非 Git 且没有显式项目时停止，提示 <code>sdd-new lifecycle-check --project .\light-sdd</code>。为兼容旧目录，显式指向已有 sdd/ 的非 Git 项目时允许规划与状态查询，验证和同步仍要求有效提交。</li>
+<li>非 Git 且没有显式项目时停止，提示 <code>sdd-new lifecycle-check --project .\light-sdd</code>。非 Git 项目可显式指定根目录，首稿命令会在该根目录下首次创建 <code>sdd/</code> 并生成文档。状态查询可在首次建稿前执行。验证和同步仍要求有效提交。</li>
 <li>Git 子模块、嵌套仓库和 worktree 以 Git 返回的当前工作树为准。空分支可规划，归档前检查 HEAD。路径含空格或中文时采用参数数组，拒绝越界、目录联接和符号链接重定向写入。</li>
 <li>临时 Git 仓库本身也会通过根目录检查。助手知道目标项目时先比对规范化根路径，发现不一致先停止。输出项目根与绝对文件名，避免把测试输出当作正式交付。</li></ol>
 </section>
