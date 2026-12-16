@@ -65,25 +65,25 @@ export function plan(t, fix = false) {
     write('test/refund-list.test.mjs', fixture('test/refund-list.test.mjs'));
   }
   commit();
-  cli((fix ? 'fix ' : 'new ') + name);
+  const created = cli((fix ? 'fix ' : 'new ') + name);
 
-  const review = id => {
-    const draft = id === 'task' ? sample(id).split('## 验证记录')[0].replaceAll('[x]', '[ ]') +
-      '## 验证记录\n' : sample(id);
-    write(doc(id), draft);
-    assert.ok(cli('status').includes(id + '.md'));
-    return cli('continue');
-  };
-  const approve = () => {
-    assert.match(review(first), /审设计/);
-    assert.match(review('design'), /审任务/);
-    assert.match(review('task'), /待开工/);
-    assert.match(cli('status'), /下一步：sdd-apply/);
+  const draft = id => id === 'task'
+    ? sample(id).split('## 验证记录')[0].replaceAll('[x]', '[ ]') + '## 验证记录\n'
+    : sample(id);
+  const author = id => write(doc(id), draft(id));
+  const prepare = () => {
+    author(first);
+    if (!fix) {
+      assert.match(cli('status'), /审首稿（需求）/);
+      assert.match(cli('continue'), /审设计与任务/);
+    }
+    author('design');
+    author('task');
     assert.match(cli('apply'), /TDD 实现/);
   };
   const fill = () => {
     const header = read(doc('impact')).split('\n').slice(0, 7).join('\n');
     write(doc('impact'), header + '\n' + sample('impact').split('\n').slice(7).join('\n'));
   };
-  return { ...p, first, name, module, dir, spec, doc, sample, review, approve, fill };
+  return { ...p, first, name, module, dir, spec, doc, sample, draft, author, prepare, fill, created };
 }

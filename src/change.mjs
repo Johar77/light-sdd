@@ -3,11 +3,12 @@ import { mkdirSync, readdirSync } from 'node:fs';
 import { exists, local, optional, read, safe, template, write } from './files.mjs';
 import { digest, slug } from './markdown.mjs';
 import { planningBase } from './git.mjs';
-import { workflow, ready, scope, tasks, validate } from './workflow.mjs';
+import { workflow, pending, ready, scope, tasks, check } from './workflow.mjs';
 
 const activeFile = local + '/active';
 const ledger = name => local + '/' + name + '.json';
 const folder = name => 'sdd/changes/' + name;
+const labels = { requirements: '首稿（需求）', bugfix: '首稿（缺陷）', design: '设计', task: '任务' };
 
 export function active() {
   const selected = optional(activeFile).trim();
@@ -105,9 +106,20 @@ export class Change {
   }
 
   apply() {
-    if (this.next) throw Error('未确认 ' + this.next.id + '.md，请先运行 sdd-status 查看待审阅稿件');
+    const open = this.nodes.filter(n => !this.state.approved[n.id]);
+    const failures = open
+      .map(n => [n, check(n, this.content(n.id))])
+      .filter(([, problems]) => problems.length);
+    if (failures.length)
+      throw Error(failures.map(([n, problems]) => n.id + '.md：' + problems.join('；')).join('\n'));
+    const stamps = open.map(n => {
+      this.state.approved[n.id] = digest(scope(n.id, this.content(n.id)));
+      return n.id + '.md ' + this.state.approved[n.id].slice(0, 10);
+    });
+    delete this.state.shown;
     this.state.application = this.approvalStamp;
     this.save();
+    if (stamps.length) console.log('本次批准：' + stamps.join('、'));
   }
 
   showProgress(verified) {
@@ -131,41 +143,48 @@ export class Change {
   display({ generate = false, verified = false } = {}) {
     const approved = this.nodes.filter(n => this.state.approved[n.id]).map(n => n.id + '.md');
     console.log('当前变更：' + this.name + '\n已有确认：' + (approved.join('、') || '无'));
-    if (!this.next) return this.showProgress(verified);
-    const { id } = this.next;
-    const file = this.path(id);
-    if (!exists(file)) {
-      if (!generate) {
-        console.log('当前阶段：待生成 ' + id + '.md\n待审阅文件：无\n下一步：sdd-continue 生成当前稿');
-        return;
+    const open = pending(this.nodes, this.state.approved);
+    if (!open.length) return this.showProgress(verified);
+    if (generate) {
+      for (const node of open) {
+        if (!exists(this.path(node.id))) write(this.path(node.id), template(node.id, this.state.kind), true);
       }
-      write(file, template(id, this.state.kind), true);
     }
-    const phase = { requirements: '审首稿（需求）', bugfix: '审首稿（缺陷）', design: '审设计', task: '审任务' };
-    const next = this.nodes[this.nodes.indexOf(this.next) + 1];
-    const text = read(file);
-    this.state.shown = { id, hash: digest(text) };
+    const missing = open.filter(n => !exists(this.path(n.id)));
+    if (missing.length) {
+      console.log('当前阶段：待生成 ' + missing.map(n => n.id + '.md').join('、') +
+        '\n待审阅文件：无\n下一步：sdd-continue 生成当前稿');
+      return;
+    }
+    const texts = open.map(n => read(this.path(n.id)));
+    this.state.shown = open.map((n, index) => ({ id: n.id, hash: digest(texts[index]) }));
     this.save();
-    console.log('当前阶段：' + phase[id] + '\n待审阅文件：' + resolve(file));
-    console.log('下一步：审阅后输入 sdd-continue，确认当前稿并' + (next ? '生成 ' + next.id + '.md' : '进入待开工'));
-    console.log('当前稿 ' + this.state.shown.hash.slice(0, 10) + '\n' + text);
+    console.log('当前阶段：审' + open.map(n => labels[n.id]).join('、').replace(/、([^、]+)$/, '与$1'));
+    open.forEach((n, index) => console.log('待审阅文件：' + resolve(this.path(n.id)) +
+      '\n当前稿 ' + this.state.shown[index].hash.slice(0, 10)));
+    console.log('下一步：' + (open[0].confirm
+      ? '审阅后输入 sdd-continue，确认当前稿并生成 ' + this.nodes.slice(1).map(n => n.id + '.md').join('、')
+      : '有问题继续修改后重新运行 sdd-status；没有问题运行 sdd-apply 校验并开工'));
+    for (const text of texts) console.log(text);
   }
 
   advance() {
-    const node = this.next;
-    if (!node) return this.display();
-    if (!exists(this.path(node.id))) return this.display({ generate: true });
-    const text = this.content(node.id);
-    const { shown } = this.state;
-    if (!shown || shown.id !== node.id || shown.hash !== digest(text)) {
-      this.display();
-      throw Error('版本已变化，本次只展示，请审阅后重新确认');
+    const gate = this.nodes.find(n => n.confirm && !this.state.approved[n.id]);
+    if (gate) {
+      if (!exists(this.path(gate.id))) return this.display({ generate: true });
+      const text = this.content(gate.id);
+      const shown = [this.state.shown].flat().find(entry => entry?.id === gate.id);
+      if (!shown || shown.hash !== digest(text)) {
+        this.display();
+        throw Error('版本已变化，本次只展示，请审阅后重新确认');
+      }
+      const problems = check(gate, text);
+      if (problems.length) throw Error(problems.join('\n'));
+      this.state.approved[gate.id] = digest(scope(gate.id, text));
+      delete this.state.shown;
+      // A template failure after this point must not cost the previous approval.
+      this.save();
     }
-    validate(node, text);
-    this.state.approved[node.id] = digest(scope(node.id, text));
-    delete this.state.shown;
-    // A template failure after this point must not cost the previous approval.
-    this.save();
     this.display({ generate: true });
   }
 }

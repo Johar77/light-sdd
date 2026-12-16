@@ -1,6 +1,6 @@
 # Light SDD
 
-个人单仓库的规格驱动开发工具。开发者逐份审阅需求、设计和任务，编码助手负责正文、调试、实现与审查。CLI 记录版本、计算 Git 差异、校验证据并归档。
+个人单仓库的规格驱动开发工具。开发者审阅需求、设计和任务，编码助手负责正文、调试、实现与审查。CLI 记录版本、计算 Git 差异、校验证据并归档。
 
 [设计文档](docs/design/sdd-lite-design.md) · [退款示例](examples/refund/README.md) · [英文模板](templates/) · [工作流 Skill](skills/)
 
@@ -52,23 +52,24 @@ sdd uninstall
 
 ## 一次变更
 
-工作流命令从当前目录向上定位 Git 工作树根目录，首次建稿时在该根目录下创建 `sdd/`，首稿写入 `sdd/changes/<name>/`。多仓库父目录下请指定目标，例如 `sdd-new refund-filter --project .\light-sdd`。非 Git 项目可用 `--project` 显式指定根目录，首次建稿时同样会创建 `sdd/`。验证和归档需要 Git 提交。报告统计完整工作区差异。
+工作流命令从当前目录向上定位 Git 工作树根目录，首次建稿时在该根目录下创建 `sdd/`，稿件写入 `sdd/changes/<name>/`。多仓库父目录下请指定目标，例如 `sdd-new refund-filter --project .\light-sdd`。非 Git 项目可用 `--project` 显式指定根目录，首次建稿时同样会创建 `sdd/`。验证和归档需要 Git 提交。报告统计完整工作区差异。
 
 | 你执行的操作 | 助手或开发者完成的工作 |
 | --- | --- |
-| `sdd-new refund-filter` 或 `sdd-fix refund-page-reset` | 仅创建首稿。功能写 [requirements.md](templates/requirements.md)，修复写 [bugfix.md](templates/bugfix.md) 并调查复现路径。 |
-| 第一次 `sdd-continue` | 确认首稿并生成 [design.md](templates/design.md)。Bug 先验证根因。 |
-| 第二次 `sdd-continue` | 确认设计并生成 [task.md](templates/task.md)，检查断言和回归范围。 |
-| 第三次 `sdd-continue` | 确认任务，进入待开工。 |
-| `sdd-apply` | 核对三份审批并授权开工。编码助手按 [TDD 指引](skills/sdd-apply/references/tdd.md) 执行红灯、绿灯、重构和回归。 |
+| `sdd-new refund-filter` | 只创建 [requirements.md](templates/requirements.md) 首稿。 |
+| `sdd-fix refund-page-reset` | 一次创建 [bugfix.md](templates/bugfix.md)、[design.md](templates/design.md) 和 [task.md](templates/task.md)。按系统化调试调查复现、模式对比、单变量假设实验，再写根因验证、修复设计和任务。 |
+| `sdd-continue` | 功能确认需求首稿，一次生成设计与任务。修复没有待确认稿，只补齐缺失稿件并展示待审内容。 |
+| `sdd-apply` | 校验三份文档的完整性并一并登记审批，授权开工。编码助手按 [TDD 指引](skills/sdd-apply/references/tdd.md) 执行红灯、绿灯、重构和回归。 |
 | `sdd-verify` | 对照规则、代码和测试做审查，填写任务证据，检查当前版本。 |
 | `sdd-sync` | 再次执行项目检查，自动检查 [impact.md](templates/impact.md)，合并规格，移入归档。 |
 
 随时运行无参数的 `sdd-status` 查看当前阶段、已有确认、待审阅文件和下一步。开工后列出剩余任务。它不选择其他变更，也不代替人工批准。
 
-**终端操作**　CLI 生成待填写的模板。每份填好后运行 `sdd-status` 展示当前版本，阅读后再运行 `sdd-continue`。若文件自展示后变化，本次只展示并提示重审。三份稿件获批后运行 `sdd-apply`，在终端登记开工授权，或在宿主中用同名 Skill 交由助手执行 TDD。中断后可以再次运行 `sdd-apply` 继续未完成的任务。
+**终端操作**　CLI 生成待填写的模板。功能首稿填好后运行 `sdd-status` 展示当前版本，阅读后再运行 `sdd-continue` 确认并生成设计与任务；此时若文件自展示后变化，本次只展示并提示重审。设计与任务有问题就继续修改并重新 `sdd-status`，没有问题就运行 `sdd-apply`：它逐份校验文档完整性，通过后登记审批并授权开工，也可在宿主中用同名 Skill 交由助手执行 TDD。中断后可以再次运行 `sdd-apply` 继续未完成的任务。
 
-**修订和中断**　修改已批准的范围会撤销相关审批及开工授权，保留已有文件。勾选任务和追加证据可以继续沿用原授权。若下一份生成失败，修复原因后再次继续即可补建该稿。范围变动后先重新审阅，再运行 `sdd-apply`。
+**apply 的完整性校验**　缺文档、缺标题、残留模板占位符、缺章节或正文为空都拒绝开工。首稿还要有 `Domain`、非空增量段和唯一规则 ID，`REMOVED` 规则要有 `Reason:`，修复要有 `Related rules:`。任务至少一个复选框，且只能写在 `Tasks` 章节。章节正文、任务条目和规则正文不能是 `TBD`、`unknown`、`待确认` 等未完成值。`Evidence` 正文在开工前不要求填写。校验会一次列出全部问题，任一不通过则不登记任何审批。
+
+**修订和中断**　修改已批准的范围会撤销相关审批及开工授权，保留已有文件。勾选任务和追加证据可以继续沿用原授权。若稿件生成失败，修复原因后再次继续即可补建。范围变动后先重新审阅，再运行 `sdd-apply` 重新校验并批准。
 
 ## 验证与影响分析
 

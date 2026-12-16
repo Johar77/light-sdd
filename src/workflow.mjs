@@ -1,21 +1,27 @@
-import { field, normalize, visible } from './markdown.mjs';
+import { field, normalize, unfinished, visible } from './markdown.mjs';
 import { parseChange } from './spec.mjs';
 
 export function workflow(kind) {
   const first = kind === 'fix' ? 'bugfix' : 'requirements';
+  const downstream = kind === 'fix' ? [] : [first];
   return [
-    { id: first, requires: [], sections: kind === 'fix'
+    { id: first, requires: [], confirm: kind === 'new', sections: kind === 'fix'
       ? ['Reproduction and Actual Behavior','Expected Behavior','Preserved Behavior','Investigation Evidence'] : [] },
-    { id: 'design', requires: [first], sections: [
+    { id: 'design', requires: downstream, sections: [
       ...(kind === 'fix' ? ['Root Cause Validation'] : []),
       'Architecture','Data Flow','Interfaces','Data Models','Error Handling','Unit Testing Strategy'
     ] },
-    { id: 'task', requires: ['design'], sections: ['Tasks','Evidence'] }
+    { id: 'task', requires: downstream, sections: ['Tasks','Evidence'] }
   ];
 }
 
+// The drafts whose dependencies are satisfied: written together, approved together.
+export function pending(nodes, approved) {
+  return nodes.filter(n => !approved[n.id] && n.requires.every(d => approved[d]));
+}
+
 export function ready(nodes, approved) {
-  return nodes.find(n => !approved[n.id] && n.requires.every(d => approved[d]));
+  return pending(nodes, approved)[0];
 }
 
 const titles = new Map(Object.entries({
@@ -72,22 +78,49 @@ export function scope(id, text) {
   return source.join('\n').trimEnd();
 }
 
-export function validate(node, text) {
+export function check(node, text) {
+  if (!text) return ['缺少文档'];
   const lines = visible(text);
-  if (!lines.some(line => /^# \S/.test(line)) || /\{\{[^{}]+\}\}/.test(visible(scope(node.id, text)).join('\n')))
-    throw Error('请填写文档标题并替换模板占位符');
+  const problems = [];
+  // Placeholders are reported once for the whole draft, so they never add per-item noise.
+  const draft = value => unfinished(value) && !/\{\{[^{}]+\}\}/.test(value);
+  if (!lines.some(line => /^# \S/.test(line))) problems.push('缺少文档标题');
+  let parts;
+  try { parts = sections(lines); }
+  catch (error) { return [...problems, error.message]; }
+
   if (node.id === 'requirements' || node.id === 'bugfix') {
-    parseChange(text, node.id === 'requirements');
-    if (node.id === 'requirements') return;
-    if (!lines.some(l => /^(Related rules:|对应规格：)\s*\S/.test(l)))
-      throw Error('请注明关联规则或 None');
+    try {
+      const { rules } = parseChange(text, node.id === 'requirements');
+      for (const { id, text: rule } of rules.values()) {
+        if (draft(rule.split('\n').slice(1).join('\n'))) problems.push('规则内容未完成：' + id);
+      }
+    } catch (error) { problems.push(error.message); }
+    if (node.id === 'bugfix' && !lines.some(l => /^(Related rules:|对应规格：)\s*\S/.test(l)))
+      problems.push('请注明关联规则或 None');
   }
-  const parts = sections(lines);
+
   for (const key of node.sections) {
     const part = parts.get(key);
-    if (!part || (key !== 'Evidence' && !lines.slice(part.index + 1, part.end).join('').trim()))
-      throw Error('缺少章节或正文：' + key);
+    if (!part) { problems.push('缺少章节或正文：' + key); continue; }
+    if (key === 'Evidence') continue;
+    const body = lines.slice(part.index + 1, part.end).join('\n').trim();
+    if (!body) problems.push('缺少章节或正文：' + key);
+    else if (draft(body)) problems.push('章节内容未完成：' + key);
   }
+
+  if (node.id === 'task') {
+    try {
+      for (const item of tasks(text).items) {
+        if (draft(item.text.replace(boxMark, '').trim())) problems.push('任务内容未完成：' + item.text);
+      }
+    } catch (error) { problems.push(error.message); }
+  }
+
+  try {
+    if (/\{\{[^{}]+\}\}/.test(visible(scope(node.id, text)).join('\n'))) problems.push('存在未替换的模板占位符');
+  } catch (error) { problems.push(error.message); }
+  return [...new Set(problems)];
 }
 
 export function evidence(text) {

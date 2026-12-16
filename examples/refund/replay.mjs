@@ -29,16 +29,19 @@ try {
   ];
   for (const { module, entry, name, date, start, first } of changes) {
     sdd(start, name);
-    let status;
-    for (const id of [first, 'design', 'task']) {
+    const draft = id => {
       const source = new URL('./sdd/archive/' + date + '-' + name + '/' + id + '.md', import.meta.url);
-      let draft = readFileSync(source, 'utf8');
-      if (id === 'task') draft = draft.split('## 验证记录')[0].replaceAll('[x]', '[ ]') + '## 验证记录\n';
-      writeFileSync(join(work, 'sdd', 'changes', name, id + '.md'), draft);
+      const text = readFileSync(source, 'utf8');
+      return id === 'task' ? text.split('## 验证记录')[0].replaceAll('[x]', '[ ]') + '## 验证记录\n' : text;
+    };
+    const write = id => writeFileSync(join(work, 'sdd', 'changes', name, id + '.md'), draft(id));
+    write(first);
+    if (start === 'new') {
       sdd('status');
-      status = sdd('continue');
+      assert.match(sdd('continue'), /当前阶段：审设计与任务/);
     }
-    assert.match(status, /当前阶段：待开工/);
+    write('design');
+    write('task');
     assert.match(sdd('apply'), /当前阶段：TDD 实现/);
     tests.push('test/' + module + '.test.mjs');
     for (const [folder, red] of [['before', true], ['src', false]]) {

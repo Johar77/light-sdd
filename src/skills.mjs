@@ -16,8 +16,8 @@ const guideStart = '<!-- light-sdd:start -->';
 const guideEnd = '<!-- light-sdd:end -->';
 const guide = [guideStart,
   'When asked for sdd-* workflows, read .agents/skills/<skill>/SKILL.md first.',
-  'Confirm the repository root. For sdd-new or sdd-fix prepare only the first draft.',
-  'Show sdd-status and wait for explicit review at each stage. Begin implementation on an explicit sdd-apply request after all drafts are approved.',
+  'Confirm the repository root. For sdd-new prepare only the requirements draft; for sdd-fix write bugfix, design and task drafts in one pass.',
+  'Show sdd-status and wait for explicit review. Begin implementation on an explicit sdd-apply request, which validates and approves the drafts.',
   guideEnd].join('\n');
 
 function target(host, name) {
