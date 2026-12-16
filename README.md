@@ -2,7 +2,7 @@
 
 个人单仓库的规格驱动开发工具。开发者逐份审阅需求、设计和任务，编码助手负责正文、调试、实现与审查。CLI 记录版本、计算 Git 差异、校验证据并归档。
 
-[设计文档](docs/design/sdd-lite-design.html) · [退款示例](examples/refund/README.md) · [英文模板](templates/) · [工作流 Skill](skills/)
+[设计文档](docs/design/sdd-lite-design.md) · [退款示例](examples/refund/README.md) · [英文模板](templates/) · [工作流 Skill](skills/)
 
 ## 安装
 

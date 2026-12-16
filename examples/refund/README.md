@@ -12,4 +12,4 @@
 - [Feature 归档](sdd/archive/2026-12-10-refund-filter/) 从 [原始规格](before/spec.md) 保留 RF-002 并追加 RF-001，得到 [当前规格](sdd/specs/refund-list/spec.md)。
 - [Bug Fix 归档](sdd/archive/2026-12-15-refund-page-reset/) 包含根因、验证和保留行为，恢复 RF-001 时不需要修改规格。
 
-示例文档来自 [设计文档](../../docs/design/sdd-lite-design.html#lite-artifacts)。其中 Git 提交和快照仅供展示。仓库 [集成测试](../../test/integration.test.mjs) 会在独立仓库中重新生成这些字段，再检查审批、测试、影响报告和归档。
+示例文档来自 [设计文档](../../docs/design/sdd-lite-design.md#两次归档的完整-markdown-产物)。其中 Git 提交和快照仅供展示。仓库 [集成测试](../../test/integration.test.mjs) 会在独立仓库中重新生成这些字段，再检查审批、测试、影响报告和归档。
