@@ -65,7 +65,7 @@ function verify(prefix, cwd, legacy = false) {
     throw Error('安装包版本或命令清单无效');
   if (!legacy) skillBundle(pkg.version, join(dir, 'skills'));
   for (const name of Object.keys(manifest.bin)) {
-    if (legacy && name === 'sdd' && !pkg.bin?.sdd) continue;
+    if (legacy && !pkg.bin?.[name] && (name === 'sdd' || name === 'sdd-apply')) continue;
     const shim = windows ? join(prefix, name + '.cmd') : join(prefix, 'bin', name);
     if (pkg.bin?.[name] !== manifest.bin[name] || !fs.existsSync(shim)) throw Error('入口错误：' + name);
     const entry = join(dir, pkg.bin[name]);

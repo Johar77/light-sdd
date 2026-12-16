@@ -14,7 +14,7 @@ function fingerprint(change, scan) {
 }
 
 export function verified(change) {
-  if (change.next || !change.state.verified) return false;
+  if (!change.applied || !change.state.verified) return false;
   return change.state.verified === fingerprint(change, inspect(change.state.base || 'HEAD'));
 }
 
@@ -27,6 +27,7 @@ function projectCheck(change) {
 
 export function deliver(change, sync) {
   if (change.next) throw Error('未确认 ' + change.next.id + '.md');
+  if (!change.applied) throw Error('当前变更待开工，请先运行 sdd-apply');
   if (!sync) {
     delete change.state.verified;
     change.save();

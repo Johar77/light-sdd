@@ -77,7 +77,9 @@ export function plan(t, fix = false) {
   const approve = () => {
     assert.match(review(first), /审设计/);
     assert.match(review('design'), /审任务/);
-    assert.match(review('task'), /TDD 实现/);
+    assert.match(review('task'), /待开工/);
+    assert.match(cli('status'), /下一步：sdd-apply/);
+    assert.match(cli('apply'), /TDD 实现/);
   };
   const fill = () => {
     const header = read(doc('impact')).split('\n').slice(0, 7).join('\n');

@@ -12,6 +12,7 @@
     "sdd-new": "bin/sdd-new.mjs",
     "sdd-fix": "bin/sdd-fix.mjs",
     "sdd-continue": "bin/sdd-continue.mjs",
+    "sdd-apply": "bin/sdd-apply.mjs",
     "sdd-status": "bin/sdd-status.mjs",
     "sdd-verify": "bin/sdd-verify.mjs",
     "sdd-impact": "bin/sdd-impact.mjs",

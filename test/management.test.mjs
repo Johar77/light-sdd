@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join, delimiter } from 'node:path';
 import { project, root } from './project.mjs';
+import { digest } from '../src/markdown.mjs';
 
 function fixture(t) {
   const p = project(t);
@@ -52,11 +53,11 @@ test('shared skills, idempotence, scoped uninstall and local changes', t => {
   assert.ok(!fs.existsSync(path('.agents')));
   manage(init);
   assert.doesNotMatch(manage(init), /写入|链接/);
-  assert.equal(fs.readdirSync(path('.agents/skills')).length, 9);
+  assert.equal(fs.readdirSync(path('.agents/skills')).length, 8);
   assert.match(read('.claude/skills/sdd-status/SKILL.md'), /name: sdd-status/);
   const report = JSON.parse(manage(['doctor','--json']));
   assert.equal(report.project, cwd);
-  assert.equal(report.entries.filter(entry => entry.current).length, 9);
+  assert.equal(report.entries.filter(entry => entry.current).length, 8);
   const remove = ['uninstall', '--skills', '--scope', 'project', '--host'];
   manage([...remove, 'claude']);
   assert.ok(!fs.existsSync(path('.claude/skills/sdd-new')));
@@ -74,7 +75,7 @@ test('setup and init isolate scopes and support explicit copies', t => {
   manage(['init'], cwd, 2);
   manage(['init', '--host', 'codex,claude', '--local', '--copy']);
   assert.equal(fs.lstatSync(path('.claude/skills/sdd-new')).isSymbolicLink(), false);
-  assert.equal(JSON.parse(manage(['doctor','--json'])).duplicates.length, 9);
+  assert.equal(JSON.parse(manage(['doctor','--json'])).duplicates.length, 8);
   manage(['uninstall', '--skills', '--scope', 'user']);
   assert.ok(!fs.existsSync(path('fake home/.agents/skills/sdd-new')));
   assert.match(read('.agents/skills/sdd-new/SKILL.md'), /metadata:\s+version:/);
@@ -98,6 +99,62 @@ test('only matching legacy files can be explicitly adopted', t => {
   assert.ok(!fs.existsSync(path('.agents/skills/sdd-fix/SKILL.md')));
 });
 
+test('skill refresh retires unchanged old entry points and reports conflicts by scope', t => {
+  const { manage, home, path, cwd, write, read } = fixture(t);
+  manage(['setup']);
+  manage(['init', '--local', '--host', 'codex,claude,qoder']);
+
+  const oldName = 'sdd-debug';
+  const shared = join('.agents', 'skills', oldName, 'SKILL.md');
+  const legacy = '---\nname: sdd-debug\nmetadata:\n  version: "0.3.0"\ndescription: Old investigation workflow.\n---\n';
+  for (const [scope, directory] of [['user', home], ['project', cwd]]) {
+    write(join(scope === 'user' ? 'fake home' : '.', shared), legacy);
+    const receipt = join(home, '.light-sdd', 'skills', scope + '-' + digest(directory) + '.json');
+    const state = JSON.parse(fs.readFileSync(receipt, 'utf8'));
+    state.files[shared] = { hash: digest(legacy), version: '0.3.0' };
+    if (scope === 'project') {
+      for (const vendor of ['.claude', '.qoder']) {
+        const oldDir = join(vendor, 'skills', oldName);
+        if (fs.lstatSync(path(join(vendor, 'skills', 'sdd-new'))).isSymbolicLink()) {
+          const link = join('..', '..', '.agents', 'skills', oldName);
+          fs.symlinkSync(link, path(oldDir), 'dir');
+          state.files[oldDir] = { link };
+        } else {
+          const oldFile = join(oldDir, 'SKILL.md');
+          write(oldFile, legacy);
+          state.files[oldFile] = { hash: digest(legacy), version: '0.3.0' };
+        }
+      }
+    }
+    fs.writeFileSync(receipt, JSON.stringify(state));
+  }
+
+  const refresh = ['update', '--skills', '--scope', 'project'];
+  const unknown = join('.agents', 'skills', 'sdd-tdd', 'SKILL.md');
+  write(unknown, 'a personal workflow');
+  manage([...refresh, '--dry-run'], cwd, 3);
+  assert.equal(read(unknown), 'a personal workflow');
+  assert.equal(read(shared), legacy);
+  fs.unlinkSync(path(unknown));
+  write(shared, 'locally edited');
+  manage(refresh, cwd, 3);
+  assert.equal(read(shared), 'locally edited');
+  write(shared, legacy);
+  if (fs.lstatSync(path(join('.claude', 'skills', oldName))).isSymbolicLink()) {
+    manage([...refresh, '--host', 'codex'], cwd, 3);
+    assert.equal(read(shared), legacy);
+  }
+  const before = JSON.parse(manage(['doctor', '--json']));
+  assert.equal(before.entries.filter(item => item.name === oldName && item.retired).length, 2);
+  manage(refresh);
+  for (const vendor of ['.agents', '.claude', '.qoder'])
+    assert.equal(fs.existsSync(path(join(vendor, 'skills', oldName))), false);
+  assert.equal(read(join('fake home', shared)), legacy);
+  assert.doesNotMatch(manage(refresh), /移除|写入|链接/);
+  manage(['update', '--skills', '--scope', 'user']);
+  assert.equal(fs.existsSync(join(home, shared)), false);
+});
+
 test('skill root cannot escape the project through a directory link', t => {
   const { manage, cwd, path, home } = fixture(t);
   fs.symlinkSync(home, path('.agents'), process.platform === 'win32' ? 'junction' : 'dir');
@@ -115,7 +172,14 @@ test('an independent prefix can install, update, reject bad packages and uninsta
   assert.ok(!fs.existsSync(prefix));
   run(installer, ['--prefix', prefix]);
   const current = run(cli, ['--version']);
+  const apply = join(dir, 'bin/sdd-apply.mjs');
+  assert.match(run(apply, ['--help']), /sdd-apply.*--project/);
   run(cli, ['setup']);
+  const noGuide = path('package without TDD guide');
+  fs.cpSync(dir, noGuide, { recursive: true });
+  fs.unlinkSync(join(noGuide, 'skills', 'sdd-apply', 'references', 'tdd.md'));
+  run(cli, ['update', '--from', noGuide], cwd, 1);
+  assert.equal(run(cli, ['--version']), current);
   run(cli, ['update', '--from', home], cwd, 1);
   assert.equal(run(cli, ['--version']), current);
   fs.appendFileSync(join(dir, 'src/cli.mjs'), '\n// local build\n');
@@ -138,4 +202,36 @@ test('an independent prefix can install, update, reject bad packages and uninsta
   assert.equal(read('sdd/specs/keep.md'), 'data');
   assert.ok(fs.existsSync(join(home, '.agents/skills/sdd-new/SKILL.md')));
   assert.ok(!fs.existsSync(cli));
+});
+
+test('source installer upgrades a prefix whose previous package had no apply command', t => {
+  const { run, path, cwd } = fixture(t);
+  const prefix = path('legacy prefix');
+  const windows = process.platform === 'win32';
+  const dir = join(prefix, windows ? '' : 'lib', 'node_modules/light-sdd');
+  const installer = join(root, 'install.mjs');
+  const manifest = join(dir, 'package.json');
+  run(installer, ['--prefix', prefix]);
+  const faulty = path('faulty upgrade');
+  fs.cpSync(dir, faulty, { recursive: true });
+  fs.copyFileSync(installer, join(faulty, 'install.mjs'));
+  fs.appendFileSync(join(faulty, 'bin/sdd-apply.mjs'),
+    '\nif (process.argv[1].includes("legacy prefix")) process.exitCode = 1;\n');
+  const previous = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  delete previous.bin['sdd-apply'];
+  fs.writeFileSync(manifest, JSON.stringify(previous));
+  fs.unlinkSync(join(dir, 'bin', 'sdd-apply.mjs'));
+  for (const suffix of windows ? ['', '.cmd', '.ps1'] : [''])
+    fs.unlinkSync(join(prefix, windows ? '' : 'bin', 'sdd-apply' + suffix));
+  const apply = join(prefix, windows ? 'sdd-apply.ps1' : 'bin/sdd-apply');
+  run(join(faulty, 'install.mjs'), ['--prefix', prefix], cwd, 1);
+  assert.deepEqual(JSON.parse(fs.readFileSync(manifest, 'utf8')).bin, previous.bin);
+  assert.equal(fs.existsSync(apply), false);
+  run(installer, ['--prefix', prefix]);
+  const result = windows
+    ? spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', apply, '--help'], { encoding: 'utf8' })
+    : spawnSync(apply, ['--help'], { encoding: 'utf8' });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /sdd-apply.*--project/);
 });

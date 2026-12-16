@@ -171,14 +171,14 @@ Get-Item .\.agents\skills\sdd-new\SKILL.md</pre>
 ├── .claude\skills\sdd-new  → ..\..\.agents\skills\sdd-new
 └── .qoder\skills\sdd-new   → ..\..\.agents\skills\sdd-new</pre>
 <p>更新共享正文一次，所有链接入口都指向新内容。已打开的会话可能缓存旧内容，需在宿主中重新加载或新开会话验证。独立副本按清单分别更新。</p>
-<p>仅链接单个 Skill 目录。每个宿主还要部署其依赖的相邻 Skill，例如 sdd-continue 引用的 sdd-debug 和 sdd-tdd。用户级和项目级各自管理，项目链接不跨到用户主目录或 npm 安装目录。共用 .agents 会让使用该目录的其他宿主也有机会发现这些 Skill，要求严格隔离时选择宿主独立副本。</p>
+<p>仅链接单个 Skill 目录。<code>sdd-apply</code> 和其目录下的 <code>references/tdd.md</code> 一起部署。缺陷调查和根因验证分别写入 <code>sdd-fix</code> 和 <code>sdd-continue</code>。用户级和项目级各自管理，项目链接不跨到用户主目录或 npm 安装目录。</p>
 <ul>
 <li><strong>安装与诊断。</strong> 相同目标路径去重。先检查目录边界与现有入口，再按宿主能力选择直接读取、相对软链接或完整副本。Windows 权限受限、Git 将链接检出为文本或宿主不跟随链接时，报告原因并在确认归属后用副本。doctor 展示每个入口的类别、真实目标、版本和摘要。</li>
 <li><strong>更新。</strong> 仅写经过校验的实体目录。用 lstat 和 readlink 核对受管链接，禁止通过链接写入。共享正文的改动对所有引用方可见；副本按原摘要逐项刷新。链接被改指或正文被本地修改时报告冲突。</li>
 <li><strong>卸载。</strong> 先解除指定宿主的受管链接或清理未修改副本。若仍有其他宿主引用，保留共享目录，提示 Codex 仍可能发现该目录。最后一个入口移除后，核对清单和摘要，再清理未修改的受管实体文件。</li>
 </ul>
 <h3 id="versions">Skill 版本与内容校验</h3>
-<p>随包提供的 9 个 Skill 均使用 <code>metadata.version</code>，与包版本 <code>0.3.0</code> 一致。已安装的旧副本需要单独刷新。<a href="../../skills/sdd-new/SKILL.md">sdd-new/SKILL.md</a></p>
+<p>随包提供的 8 个公开 Skill 均使用 <code>metadata.version</code>，与包版本一致。已安装的旧副本需要单独刷新。<a href="../../skills/sdd-new/SKILL.md">sdd-new/SKILL.md</a></p>
 <pre>---
 name: sdd-new
 metadata:
@@ -199,16 +199,17 @@ description: Start a personal SDD feature when the user requests sdd-new. Create
 <table><thead><tr><th>入口</th><th>当前形态</th><th>职责与建议</th></tr></thead><tbody><tr><td>sdd-new / sdd-fix</td><td>CLI + Skill</td><td>创建 requirements.md 或 bugfix.md，助手补足业务信息并停下。描述里出现“卸载”或“更新”不触发维护。</td></tr>
 <tr><td>sdd-status</td><td>CLI + Skill</td><td>调用 CLI 展示项目根、当前阶段、待审阅文件、已有确认和下一步。展示草稿时记录审阅摘要。</td></tr>
 <tr><td>sdd-continue</td><td>CLI + Skill</td><td>收到针对当前稿的明确确认才调用一次。若展示后内容已变化，要求重审。禁止先刷新摘要再代替用户批准。</td></tr>
-<tr><td>sdd-debug / sdd-tdd</td><td>仅 Skill</td><td>分别负责根因调查、开工后的测试驱动实现。按已有相对路径由工作流引用。</td></tr>
+<tr><td>sdd-apply</td><td>CLI + Skill</td><td>核对三份审批并登记开工授权。助手在授权后读取 TDD 指引，开始或恢复实现。</td></tr>
 <tr><td>sdd-verify / sdd-impact / sdd-sync</td><td>CLI + Skill</td><td>验证证据、分析影响、合并并归档。保留 sdd-sync 的业务含义。</td></tr></tbody></table>
 <h3>示例请求的期望结果</h3>
 <pre>$sdd-new 为 Light SDD 增加更新与卸载功能，参考同目录三个工具</pre>
-<p>助手选择已确认的仓库根，提取短名，检查活动变更。首次创建时调用 sdd-new 一次，读取现有规格，填写首稿，再运行 sdd-status 展示内容与路径。已有 lifecycle-check 时展示已有稿并按用户要求修订。仅在需求、设计、任务依次确认后进入编码。</p>
+<p>助手选择已确认的仓库根，提取短名，检查活动变更。首次创建时调用 sdd-new 一次，读取现有规格，填写首稿，再运行 sdd-status 展示内容与路径。已有 lifecycle-check 时展示已有稿并按用户要求修订。需求、设计、任务依次确认后，由用户另行执行 sdd-apply 授权编码。</p>
 <div class="note">拟议的 <code>--guide</code> 仅在项目 AGENTS.md 的受管区块中声明路由和审阅规则，保留区块外正文。宿主没有加载 Skill 时可要求助手直接读取目标文件并报告路径。CLI 能约束经过它的阶段推进，无法拦截助手从编辑器直接写码。需要强制约束时另行评审宿主权限或检查机制。</div>
 </section>
 <section id="update">
 <h2>按实际安装位置更新，保留本地修改</h2>
 <p>将 CLI 版本和项目副本分开追踪。默认更新当前命中的 CLI，显式刷新所选作用域。用户可先检查计划，项目更新不跨仓库传播。</p>
+<p>从没有 sdd-apply 的 0.3.0 升级时，使用新版源码中的 <code>node install.mjs</code> 并沿用原安装前缀。CLI 升级后按已接入的作用域刷新全部宿主，移除未修改的受管旧入口。<a href="../../README.md#更新与卸载">升级命令</a></p>
 <pre>sdd update --from "E:\github\sdd\light-sdd" --dry-run
 sdd update --from "E:\github\sdd\light-sdd"
 sdd update --skills --scope project --host codex --project .\light-sdd

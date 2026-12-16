@@ -38,6 +38,8 @@ sdd doctor --host codex,claude,qoder --json
 
 以下为独立命令示例。先用 `--dry-run` 查看目标。CLI 支持本地源码目录和 tgz 包，更新前备份旧包。Skill 按作用域单独刷新。卸载时先清理需要移除的宿主入口，再移除 CLI。用户修改过的受管文件会被保留并报告冲突。
 
+从缺少 `sdd-apply` 的 0.3.0 升级时，在新版源码目录运行 `node install.mjs`。原来使用独立安装目录时，传入同一个 `--prefix`。CLI 升级后，在每个已接入的作用域运行 `sdd update --skills --scope user` 或 `sdd update --skills --scope project`，一次刷新该作用域的所有宿主。安装器会移除未修改的受管 `sdd-debug` 和 `sdd-tdd` 入口，并报告需要处理的本地副本。刷新 Codex 会话后可检查技能选择器是否显示 `sdd-apply`。
+
 ```powershell
 sdd update --from E:\github\sdd\light-sdd --dry-run
 sdd update --from E:\github\sdd\light-sdd
@@ -57,15 +59,16 @@ sdd uninstall
 | `sdd-new refund-filter` 或 `sdd-fix refund-page-reset` | 仅创建首稿。功能写 [requirements.md](templates/requirements.md)，修复写 [bugfix.md](templates/bugfix.md) 并调查复现路径。 |
 | 第一次 `sdd-continue` | 确认首稿并生成 [design.md](templates/design.md)。Bug 先验证根因。 |
 | 第二次 `sdd-continue` | 确认设计并生成 [task.md](templates/task.md)，检查断言和回归范围。 |
-| 第三次 `sdd-continue` | 确认任务并授权开工。按 [sdd-tdd](skills/sdd-tdd/SKILL.md) 先观察失败，再最小实现、重构和回归。 |
+| 第三次 `sdd-continue` | 确认任务，进入待开工。 |
+| `sdd-apply` | 核对三份审批并授权开工。编码助手按 [TDD 指引](skills/sdd-apply/references/tdd.md) 执行红灯、绿灯、重构和回归。 |
 | `sdd-verify` | 对照规则、代码和测试做审查，填写任务证据，检查当前版本。 |
 | `sdd-sync` | 再次执行项目检查，自动检查 [impact.md](templates/impact.md)，合并规格，移入归档。 |
 
 随时运行无参数的 `sdd-status` 查看当前阶段、已有确认、待审阅文件和下一步。开工后列出剩余任务。它不选择其他变更，也不代替人工批准。
 
-**终端操作**　CLI 生成待填写的模板。每份填好后运行 `sdd-status` 展示当前版本，阅读后再运行 `sdd-continue`。若文件自展示后变化，本次只展示并提示重审。使用宿主时，Skill 指导助手完成填稿和展示。每次明确确认只推进一步。
+**终端操作**　CLI 生成待填写的模板。每份填好后运行 `sdd-status` 展示当前版本，阅读后再运行 `sdd-continue`。若文件自展示后变化，本次只展示并提示重审。三份稿件获批后运行 `sdd-apply`，在终端登记开工授权，或在宿主中用同名 Skill 交由助手执行 TDD。中断后可以再次运行 `sdd-apply` 继续未完成的任务。
 
-**修订和中断**　修改上游文档会撤销该文档及下游确认，保留已有文件。勾选任务和追加证据不影响范围确认。若下一份生成失败，修复原因后再次继续即可补建该稿。任务内容变化、审批后删稿或变更规则时请重新审阅。
+**修订和中断**　修改已批准的范围会撤销相关审批及开工授权，保留已有文件。勾选任务和追加证据可以继续沿用原授权。若下一份生成失败，修复原因后再次继续即可补建该稿。范围变动后先重新审阅，再运行 `sdd-apply`。
 
 ## 验证与影响分析
 

@@ -138,6 +138,7 @@
     <div class="shell">
       <div class="hero-main">
         <h1>个人轻量 SDD 工具设计文档</h1>
+        <p>本页保留早期设计和示例。当前工作流在三份稿件获批后通过 <code>sdd-apply</code> 授权开工，安装和命令用法见 <a href="../../README.md">项目 README</a>。</p>
         <p class="intro">用 Markdown 写规格，把变更合回当前规则。通过 CLI 和八个 Skill 接入 Claude Code、Codex 或 Qoder，用系统化调试和测试驱动开发验证行为。</p>
       </div>
       <nav aria-label="文档导航">
@@ -992,14 +993,14 @@ Read the approved dependencies and follow the returned stage:
 - For task.md, map each behavior to a failing test, a minimal change and regressions. Leave evidence for execution. Preserve valid work when revising.
 - On TDD handoff, read ../sdd-tdd/SKILL.md and implement within the approved scope.
 After editing a draft, run sdd-status and show its contents and review points. Warn that approving tasks starts implementation. Stop. Do not auto-approve, verify or archive.</code></pre></figure></details>
-<details><summary>sdd-debug · 调查与根因验证</summary><p>参考 <a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md">Superpowers systematic-debugging</a></p><figure class="source-code"><figcaption>Skill · <a href="../../skills/sdd-debug/SKILL.md">light-sdd/skills/sdd-debug/SKILL.md</a></figcaption><pre tabindex="0"><code>---
+<details><summary>sdd-debug · 早期调查与根因验证指引</summary><p>当前指引分别位于 <a href="../../skills/sdd-fix/SKILL.md">sdd-fix</a> 和 <a href="../../skills/sdd-continue/SKILL.md">sdd-continue</a>。参考 <a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md">Superpowers systematic-debugging</a></p><figure class="source-code"><figcaption>早期 Skill 内容</figcaption><pre tabindex="0"><code>---
 name: sdd-debug
 description: Investigate a personal SDD bug or verify its cause when invoked by sdd-fix or sdd-continue.
 ---
 
 Respect the current phase. During bugfix.md, reproduce via existing entry points, capture sanitized errors, frequency, recent changes and the earliest difference from a working path. Write one falsifiable hypothesis and a minimal test. If reproduction is unreliable, document missing evidence.
 During design.md, change one variable in an isolated experiment, observe the result and trace the relevant call path. If disproved, record the counterexample and investigate another hypothesis. Reopen the problem draft if its scope changed. Explain the confirmed cause before proposing a fix. Preserve the original input, entry point and expected result for regression. Leave product edits and formal tests to the approved TDD stage.</code></pre></figure></details>
-<details><summary>sdd-tdd · 测试驱动实现</summary><p>参考 <a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md">Superpowers TDD</a></p><figure class="source-code"><figcaption>Skill · <a href="../../skills/sdd-tdd/SKILL.md">light-sdd/skills/sdd-tdd/SKILL.md</a></figcaption><pre tabindex="0"><code>---
+<details><summary>sdd-tdd · 早期测试驱动实现指引</summary><p>当前指引位于 <a href="../../skills/sdd-apply/references/tdd.md">sdd-apply 的参考文件</a>。参考 <a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md">Superpowers TDD</a></p><figure class="source-code"><figcaption>早期 Skill 内容</figcaption><pre tabindex="0"><code>---
 name: sdd-tdd
 description: Implement approved personal SDD tasks using red, green, refactor and regression checks. Invoked after the task approval handoff.
 ---

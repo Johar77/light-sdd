@@ -34,7 +34,7 @@ export function create(kind, input) {
   if (exists(folder(name)) || exists(ledger(name))) throw Error('变更已存在：' + name);
   const base = exists('.git') ? planningBase() : null;
   const state = {
-    name, kind, base, specs: snapshots(), approved: {}, previous: active(),
+    name, kind, base, specs: snapshots(), approved: {}, application: null, previous: active(),
   };
   mkdirSync(safe(folder(name)), { recursive: true });
   write(ledger(name), JSON.stringify(state, null, 2), true);
@@ -84,12 +84,37 @@ export class Change {
         delete this.state.verified;
       }
     }
+    // In older ledgers, approving the final draft also authorized implementation.
+    if (!Object.hasOwn(this.state, 'application')) this.state.application = this.approvalStamp;
+    if (!this.applied) {
+      this.state.application = null;
+      delete this.state.verified;
+    }
     this.save();
   }
 
   get next() { return ready(this.nodes, this.state.approved); }
 
+  get approvalStamp() {
+    const approvals = this.nodes.map(({ id }) => this.state.approved[id]);
+    return approvals.every(Boolean) ? digest(JSON.stringify(approvals)) : null;
+  }
+
+  get applied() {
+    return Boolean(this.state.application && this.state.application === this.approvalStamp);
+  }
+
+  apply() {
+    if (this.next) throw Error('未确认 ' + this.next.id + '.md，请先运行 sdd-status 查看待审阅稿件');
+    this.state.application = this.approvalStamp;
+    this.save();
+  }
+
   showProgress(verified) {
+    if (!this.applied) {
+      console.log('当前阶段：待开工\n待审阅文件：无\n下一步：sdd-apply');
+      return;
+    }
     const { items } = tasks(this.content('task'));
     const pending = items.filter(i => !i.done);
     const phase = verified ? '已验证' : pending.length ? 'TDD 实现' : 'TDD 完成，待验证';
@@ -122,7 +147,7 @@ export class Change {
     this.state.shown = { id, hash: digest(text) };
     this.save();
     console.log('当前阶段：' + phase[id] + '\n待审阅文件：' + resolve(file));
-    console.log('下一步：审阅后输入 sdd-continue，确认当前稿并' + (next ? '生成 ' + next.id + '.md' : '开始 TDD 实现'));
+    console.log('下一步：审阅后输入 sdd-continue，确认当前稿并' + (next ? '生成 ' + next.id + '.md' : '进入待开工'));
     console.log('当前稿 ' + this.state.shown.hash.slice(0, 10) + '\n' + text);
   }
 

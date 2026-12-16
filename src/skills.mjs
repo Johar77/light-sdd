@@ -7,7 +7,7 @@ import { digest } from './markdown.mjs';
 import { projectRoot } from './project-root.mjs';
 import { buildInfo, version } from './package.mjs';
 import { safe, write } from './files.mjs';
-import { hosts as dirs, skillBundle } from './skill-bundle.mjs';
+import { hosts as dirs, retiredSkills, skillBundle } from './skill-bundle.mjs';
 
 const bundle = skillBundle(version);
 const names = [...bundle.keys()];
@@ -17,7 +17,7 @@ const guideEnd = '<!-- light-sdd:end -->';
 const guide = [guideStart,
   'When asked for sdd-* workflows, read .agents/skills/<skill>/SKILL.md first.',
   'Confirm the repository root. For sdd-new or sdd-fix prepare only the first draft.',
-  'Show sdd-status and wait for explicit review at each stage. Only implement after task approval.',
+  'Show sdd-status and wait for explicit review at each stage. Begin implementation on an explicit sdd-apply request after all drafts are approved.',
   guideEnd].join('\n');
 
 function target(host, name) {
@@ -163,6 +163,7 @@ export function manageSkills(options) {
     process.chdir(root);
     const plans = [];
     const conflicts = [];
+    const linkedHosts = new Set();
     const requested = !install && !options.host ? state.hosts : hosts;
     const selected = requested.filter(host => install || state.hosts.includes(host));
     if (!selected.length) return console.log('没有对应的受管入口');
@@ -183,9 +184,18 @@ export function manageSkills(options) {
       if (JSON.stringify(before) !== JSON.stringify(after)) plans.push({ file, before, after });
     }
 
-    function syncDirectory(dir, files) {
+    function syncDirectory(dir, files, retiring = false) {
       const retired = Object.keys(record).filter(file => file.startsWith(dir + sep))
         .map(file => relative(dir, file));
+      if (retiring) {
+        safe(dirname(dir));
+        const entry = stat(dir);
+        if (entry && !entry.isDirectory()) {
+          conflicts.push(dir);
+          return;
+        }
+        retired.push('SKILL.md');
+      }
       for (const child of new Set([...files.keys(), ...retired])) {
         const file = join(dir, child);
         const old = snapshot(file);
@@ -207,9 +217,10 @@ export function manageSkills(options) {
       }
     }
 
-    for (const name of new Set([...names, ...tracked])) {
+    for (const name of new Set([...names, ...tracked, ...retiredSkills])) {
       const files = bundle.get(name);
       const deleting = remove || !files;
+      const retiring = retiredSkills.includes(name);
       const shared = target('codex', name);
       if (!deleting) syncDirectory(shared, files);
       let keep = !!files && remaining.length > 0;
@@ -217,7 +228,13 @@ export function manageSkills(options) {
         const dir = target(host, name);
         const link = relative(dirname(dir), shared);
         if (!selected.includes(host)) {
-          if (record[dir]?.link) keep = true;
+          if (record[dir]?.link) {
+            keep = true;
+            if (retiring && !remove) {
+              conflicts.push(dir);
+              linkedHosts.add(host);
+            }
+          }
           continue;
         }
         safe(dirname(dir));
@@ -236,7 +253,7 @@ export function manageSkills(options) {
           keep = true;
         } else if (deleting) {
           delete record[dir];
-          syncDirectory(dir, new Map());
+          syncDirectory(dir, new Map(), retiring);
         } else if (entry || record[join(dir, 'SKILL.md')] || !linkPossible) {
           delete record[dir];
           syncDirectory(dir, files);
@@ -245,7 +262,7 @@ export function manageSkills(options) {
           record[dir] = { link };
         }
       }
-      if (deleting && !keep) syncDirectory(shared, new Map());
+      if (deleting && !keep) syncDirectory(shared, new Map(), retiring);
     }
 
     if (options.guide || (remove && !remaining.length && state.guide)) {
@@ -271,6 +288,9 @@ export function manageSkills(options) {
       console.log(after === null ? '移除' : after.link ? '链接' : '写入', file, after?.link ?? '');
     if (conflicts.length) {
       console.error('保留冲突文件：' + conflicts.join(', '));
+      if (linkedHosts.size) {
+        console.error('旧 Skill 仍被 ' + [...linkedHosts].join(', ') + ' 链接，请刷新同一作用域的全部宿主：sdd update --skills --scope ' + scope);
+      }
       process.exitCode = 3;
       if (!remove) {
         if (!dry) {
@@ -311,17 +331,20 @@ export function diagnose(options, hosts) {
     const state = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : null;
     if (fs.existsSync(manifest + '.lock')) locks.push(manifest + '.lock');
     for (const host of hosts) {
-      for (const name of names) {
+      for (const name of [...names, ...retiredSkills]) {
         const dir = join(root, target(host, name));
+        const retired = retiredSkills.includes(name);
+        if (retired && !stat(dir)) continue;
         const file = join(dir, 'SKILL.md');
         const info = { host, name, scope, file };
+        if (retired) info.retired = true;
         try {
           info.real = fs.realpathSync(file);
           info.kind = stat(dir).isSymbolicLink() ? 'link' : host === 'codex' ? 'direct' : 'copy';
           const body = fs.readFileSync(file);
           info.version = body.toString('utf8').match(/^  version: "([^"]+)"/m)?.[1] ?? 'unknown';
           info.hash = digest(body);
-          info.current = info.hash === digest(bundle.get(name).get('SKILL.md'));
+          info.current = !retired && info.hash === digest(bundle.get(name).get('SKILL.md'));
           const key = relative(root, info.real);
           info.managed = !!state?.files[key];
           info.modified = info.managed && state.files[key].hash !== info.hash;
@@ -354,6 +377,7 @@ export function diagnose(options, hosts) {
   for (const lock of locks) console.log('检查运行中的操作和恢复记录：' + lock);
   for (const entry of duplicates) console.log('跨范围同名：', entry.host, entry.name, entry.differs ? '内容冲突' : '内容一致');
   for (const entry of entries) console.log(entry.kind, entry.file, entry.version ?? '', entry.real ?? '',
-    entry.modified ? '本地已修改' : entry.version && !entry.current ? '与当前包不同' : '');
+    entry.modified ? '本地已修改' : entry.version && !entry.current ? '与当前包不同' : '',
+    entry.retired ? '旧内部入口，待迁移' : '');
   console.log('宿主会话：未知，请在技能列表确认。缺少入口时运行 sdd setup --host codex 或 sdd init。');
 }

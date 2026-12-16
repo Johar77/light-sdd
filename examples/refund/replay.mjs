@@ -1,15 +1,45 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, cpSync, copyFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, cpSync, copyFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const work = mkdtempSync(join(tmpdir(), 'light-sdd-refund-'));
+const run = (exe, args) => {
+  const result = spawnSync(exe, args, { cwd: work, encoding: 'utf8' });
+  if (result.error) throw result.error;
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  return result.stdout;
+};
+const sdd = (cmd, ...args) => run(process.execPath, [
+  fileURLToPath(new URL('../../bin/sdd-' + cmd + '.mjs', import.meta.url)), ...args
+]);
+
 try {
+  run('git', ['init', '-q']);
+  run('git', ['-c', 'user.name=Light SDD Demo', '-c', 'user.email=demo@example.org',
+    'commit', '--allow-empty', '--no-gpg-sign', '-qm', 'demo baseline']);
   mkdirSync(join(work, 'src'));
   cpSync(new URL('./test/', import.meta.url), join(work, 'test'), { recursive: true });
   const tests = [];
-  for (const [module, entry] of [['refund-list', 'standard'], ['quick-filter', 'quick']]) {
+  const changes = [
+    { module: 'refund-list', entry: 'standard', name: 'refund-filter', date: '2026-12-10', start: 'new', first: 'requirements' },
+    { module: 'quick-filter', entry: 'quick', name: 'refund-page-reset', date: '2026-12-15', start: 'fix', first: 'bugfix' }
+  ];
+  for (const { module, entry, name, date, start, first } of changes) {
+    sdd(start, name);
+    let status;
+    for (const id of [first, 'design', 'task']) {
+      const source = new URL('./sdd/archive/' + date + '-' + name + '/' + id + '.md', import.meta.url);
+      let draft = readFileSync(source, 'utf8');
+      if (id === 'task') draft = draft.split('## 验证记录')[0].replaceAll('[x]', '[ ]') + '## 验证记录\n';
+      writeFileSync(join(work, 'sdd', 'changes', name, id + '.md'), draft);
+      sdd('status');
+      status = sdd('continue');
+    }
+    assert.match(status, /当前阶段：待开工/);
+    assert.match(sdd('apply'), /当前阶段：TDD 实现/);
     tests.push('test/' + module + '.test.mjs');
     for (const [folder, red] of [['before', true], ['src', false]]) {
       const file = module + '.mjs';

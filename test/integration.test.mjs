@@ -20,9 +20,13 @@ for (const fix of [false, true]) {
     assert.match(status, /任务进度：1\/3/);
     assert.equal(status.match(/^- \[ \]/gm).length, 2);
     assert.doesNotMatch(status, /sdd-verify/);
+    const progress = read(doc('task'));
+    assert.match(cli('apply'), /任务进度：1\/3/);
+    assert.equal(read(doc('task')), progress);
     write(source, fixture(source));
     assert.match(node(suite), fix ? /# pass 3/ : /# pass 2/);
     write(doc('task'), sample('task'));
+    assert.match(cli('apply'), /TDD 完成，待验证/);
     assert.match(cli('sync', false), /sdd-verify/);
     assert.match(cli('verify'), /已验证/);
     assert.match(cli('status'), /下一步：sdd-sync/);
@@ -52,10 +56,50 @@ test('status has no selector and cannot approve a draft or pre-created downstrea
   assert.match(cli('continue', false), /版本已变化/);
   assert.match(cli('status'), /已有确认：无/);
   assert.match(cli('verify', false), /requirements/);
+  assert.match(cli('apply', false), /未确认 requirements\.md/);
   cli('continue');
   assert.match(cli('verify', false), /design/);
+  assert.match(cli('apply', false), /未确认 design\.md/);
   cli('continue');
   assert.match(cli('verify', false), /task/);
+  assert.match(cli('apply', false), /未确认 task\.md/);
+});
+
+test('apply requires an active change and supports an explicit project', t => {
+  const { cwd, cli, node } = project(t);
+  assert.match(cli('apply', false), /当前没有变更/);
+  assert.match(node([join(root, 'bin/sdd-apply.mjs'), '--project', cwd], false), /当前没有变更/);
+});
+
+test('legacy approvals preserve the old permission only when all three are valid', t => {
+  const { cli, doc, sample, path, read, write, review, name, first } = plan(t);
+  const ledger = 'sdd/.local/' + name + '.json';
+  const emulateLegacy = () => {
+    const state = JSON.parse(read(ledger));
+    delete state.application;
+    write(ledger, JSON.stringify(state));
+  };
+  review(first);
+  review('design');
+  emulateLegacy();
+  assert.match(cli('status'), /审任务/);
+  assert.match(review('task'), /待开工/);
+  emulateLegacy();
+  assert.match(cli('status'), /TDD 实现/);
+  write('src/implemented.mjs', 'export const implemented = true;\n');
+  write(doc('task'), sample('task'));
+  assert.match(cli('verify'), /已验证/);
+  emulateLegacy();
+  assert.match(cli('status'), /当前阶段：已验证/);
+  emulateLegacy();
+  write(doc('task'), read(doc('task')).replace(/(^- \[x\] .+)/m, '$1 revised'));
+  assert.match(cli('apply', false), /未确认 task\.md/);
+  cli('status');
+  assert.match(cli('continue'), /待开工/);
+  cli('apply');
+  fs.unlinkSync(path(doc('design')));
+  assert.match(cli('apply', false), /未确认 design\.md/);
+  assert.match(cli('status'), /已有确认：requirements\.md/);
 });
 
 test('revising a design invalidates only it and tasks, keeps evidence and never overwrites drafts', t => {
@@ -67,9 +111,11 @@ test('revising a design invalidates only it and tasks, keeps evidence and never 
   assert.match(status, /已有确认：bugfix.md\n当前阶段：审设计/);
   assert.match(cli('continue'), /红灯/);
   assert.equal(read(doc('task')), sample('task'));
-  cli('continue');
+  assert.match(cli('continue'), /待开工/);
+  assert.match(cli('apply'), /TDD 完成，待验证/);
   write(doc('bugfix'), sample('bugfix') + '\nMore evidence');
   assert.match(cli('status'), /已有确认：无/);
+  assert.match(cli('apply', false), /未确认 bugfix\.md/);
 });
 
 test('template failure is resumable and project override takes precedence', t => {
@@ -106,12 +152,15 @@ test('failed or mutating checks, BLOCKED review and changes after verification b
   assert.equal(read(spec), before);
 });
 
-test('host installation preflights all nine files and rejects existing destinations', t => {
+test('host installation exposes only public skills with bundled TDD instructions', t => {
   const { node, read, path, write } = project(t);
   const installer = join(root, 'install-skills.mjs');
   for (const [host, dir] of [['codex', '.agents'], ['claude', '.claude'], ['qoder', '.qoder']]) {
     node([installer, host]);
-    assert.equal(fs.readdirSync(path(dir + '/skills')).length, 9);
+    assert.deepEqual(fs.readdirSync(path(dir + '/skills')).sort(), [
+      'sdd-apply', 'sdd-continue', 'sdd-fix', 'sdd-impact', 'sdd-new', 'sdd-status', 'sdd-sync', 'sdd-verify'
+    ]);
+    assert.match(read(dir + '/skills/sdd-apply/references/tdd.md'), /failing test/);
     const dest = dir + '/skills/sdd-verify/SKILL.md';
     write(dest, 'user edit');
     node([installer, host], false);
@@ -119,7 +168,7 @@ test('host installation preflights all nine files and rejects existing destinati
   }
 });
 
-test('English templates: first approval selects the correct design and the third starts TDD', t => {
+test('English templates: third approval waits for explicit apply', t => {
   const { cli, read, write } = project(t);
   const folder = 'sdd/changes/add-filter/';
   cli('new add-filter');
@@ -133,10 +182,14 @@ test('English templates: first approval selects the correct design and the third
   assert.doesNotMatch(design, /Root Cause Validation/);
   assert.match(design, /## Architecture/);
   assert.match(fill('design'), /## Evidence/);
-  assert.match(fill('task'), /TDD 实现/);
+  assert.match(fill('task'), /当前阶段：待开工/);
+  assert.match(cli('continue'), /下一步：sdd-apply/);
   const task = folder + 'task.md';
   write(task, read(task).replaceAll('[ ]', '[x]').replace('Verdict: example', 'Verdict: PASS'));
   write('orders.js', 'export const filter = true;');
+  assert.match(cli('verify', false), /sdd-apply/);
+  assert.match(cli('sync', false), /sdd-apply/);
+  assert.match(cli('apply'), /TDD 完成，待验证/);
   assert.match(cli('verify'), /已验证/);
   write(task, read(task).replace('Write a failing test', 'Cover another requirement'));
   assert.match(cli('status'), /当前阶段：审任务/);
@@ -148,6 +201,7 @@ test('an existing archive is never replaced and a bug-specific design includes c
   assert.match(review('bugfix'), /Root Cause Validation/);
   review('design');
   review('task');
+  cli('apply');
   write(doc('task'), sample('task'));
   write('src/quick-filter.mjs', fixture('src/quick-filter.mjs'));
   write('test/quick-filter.test.mjs', fixture('test/quick-filter.test.mjs'));

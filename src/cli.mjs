@@ -10,6 +10,7 @@ const usage = {
   new: '<name>  创建 Feature 首稿',
   fix: '<name>  创建 Bug Fix 首稿',
   continue: '确认当前稿并推进一步',
+  apply: '校验三份审批并授权 TDD 实现',
   status: '显示当前阶段、待审阅文件、已有确认与下一步',
   verify: '检查任务证据和代码审查结论',
   impact: '[--standalone | <base>]  生成或检查影响报告',
@@ -37,6 +38,9 @@ function run(cmd, input) {
     case 'continue':
       if (!change.next) return change.display({ verified: verified(change) });
       return change.advance();
+    case 'apply':
+      change.apply();
+      return change.display({ verified: verified(change) });
     case 'verify': return deliver(change, false);
     case 'sync': return deliver(change, true);
   }
