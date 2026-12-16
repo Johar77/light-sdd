@@ -1,3 +1,5 @@
+import { parseArgs } from 'node:util';
+import { projectRoot } from './project-root.mjs';
 import { active, Change, create } from './change.mjs';
 import { deliver, verified } from './delivery.mjs';
 import { exists, locked } from './files.mjs';
@@ -42,12 +44,20 @@ function run(cmd, input) {
 
 export function main(cmd, args) {
   try {
-    const help = 'sdd-' + cmd + ' ' + usage[cmd];
+    const help = 'sdd-' + cmd + ' ' + usage[cmd] + ' [--project <root>]';
     if (args[0] === '--help' || args[0] === '-h') return console.log(help);
+    if (cmd === 'new' && ['--update', '--uninstall'].includes(args[0]))
+      throw Error('请使用 sdd update --from <source> 或 sdd uninstall');
+    const options = { project: { type: 'string' } };
+    if (cmd === 'impact') options.standalone = { type: 'boolean' };
+    const { values, positionals } = parseArgs({ args, options, allowPositionals: true });
+    args = values.standalone ? ['--standalone', ...positionals] : positionals;
     const required = cmd === 'new' || cmd === 'fix';
     const maxArgs = required || cmd === 'impact' ? 1 : 0;
     if (args.length > maxArgs || (required && !args[0]))
       throw Error('用法：' + help);
+    process.chdir(projectRoot(values.project));
+    console.log('项目根：' + process.cwd());
     if (cmd === 'status' && !exists('sdd/.local')) return run(cmd);
     locked(() => run(cmd, args[0]));
   } catch (error) {

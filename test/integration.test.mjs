@@ -106,12 +106,12 @@ test('failed or mutating checks, BLOCKED review and changes after verification b
   assert.equal(read(spec), before);
 });
 
-test('host installation preflights all eight files and rejects existing destinations', t => {
+test('host installation preflights all nine files and rejects existing destinations', t => {
   const { node, read, path, write } = project(t);
   const installer = join(root, 'install-skills.mjs');
   for (const [host, dir] of [['codex', '.agents'], ['claude', '.claude'], ['qoder', '.qoder']]) {
     node([installer, host]);
-    assert.equal(fs.readdirSync(path(dir + '/skills')).length, 8);
+    assert.equal(fs.readdirSync(path(dir + '/skills')).length, 9);
     const dest = dir + '/skills/sdd-verify/SKILL.md';
     write(dest, 'user edit');
     node([installer, host], false);

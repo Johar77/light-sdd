@@ -1,5 +1,7 @@
 ---
 name: sdd-debug
+metadata:
+  version: "0.3.0"
 description: Investigate a personal SDD bug or verify its cause when invoked by sdd-fix or sdd-continue.
 ---
 

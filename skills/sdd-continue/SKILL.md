@@ -1,5 +1,7 @@
 ---
 name: sdd-continue
+metadata:
+  version: "0.3.0"
 description: Advance exactly one reviewed personal SDD draft on sdd-continue or explicit approval. Handle edits and interrupted handoffs.
 ---
 

@@ -8,18 +8,22 @@
 
 需要 Node.js 22 及以上版本和 Git。运行时只使用 Node.js 内置模块。以下命令在 PowerShell 中执行。
 
-在 Light SDD 源码目录安装七个命令，保留工具目录供后续安装 Skill。
+在源码目录运行安装器。它先打包、离线试装并测试建稿，再安装到 npm 全局前缀。Windows 默认位置有失效链接时，安装器会提示并改用当前用户的独立目录。可先用 `node install.mjs --dry-run` 预览。
+
+Windows 如需把独立命令目录加入持久用户 PATH，可执行 `node install.mjs --prefix "$env:LOCALAPPDATA\light-sdd" --add-path`，重新登录或刷新终端环境后验证。只有本工具追加的专用 PATH 项在卸载时自动清理。
 
 ```powershell
-$tool = (Get-Location).Path
-npm.cmd install -g .
+node install.mjs
+sdd --version
+sdd setup --host codex
+sdd doctor --host codex
 ```
 
-然后在目标业务仓库根目录选择一个宿主安装项目级 Skill。
+个人使用可在任意目录执行 setup。项目独立接入可直接执行 init；已有用户级入口时加 `--local` 明确选择项目副本。可选 `--guide` 为项目 AGENTS.md 添加审阅引导。多个宿主以逗号分隔，默认共享 .agents 中的目录，无法创建链接时回退到副本，也可在首次接入时加 `--copy`。在宿主的技能列表确认加载，Codex 可选择 `$sdd-new` 或 `$sdd-status`。
 
 ```powershell
-node "$tool/install-skills.mjs" codex
-sdd-status
+sdd init --host codex,claude,qoder --guide --local
+sdd doctor --host codex,claude,qoder --json
 ```
 
 | 参数 | 项目内安装位置 |
@@ -28,11 +32,25 @@ sdd-status
 | `claude` | `.claude/skills/` |
 | `qoder` | `.qoder/skills/` |
 
-安装器检查所有目标文件后才复制，已有同名文件时停止。按宿主方式加载 Skill。未自动识别时，可让助手读取目标目录下对应的 `SKILL.md`。不希望全局安装时，可直接运行 `node "$tool/bin/sdd-new.mjs" refund-filter` 等入口。
+兼容入口 `node install-skills.mjs codex` 仅复制文件，遇到重名会停止。旧版或其他来源的同名文件不会自动接管。用 `sdd init --adopt` 或 `sdd setup --adopt` 可认领与当前发行版逐字节一致的文件。管理命令的清单和恢复记录在用户目录的 `.light-sdd/`。宿主未发现技能时，检查 doctor 输出的真实路径并重新加载会话。
+
+## 更新与卸载
+
+以下为独立命令示例。先用 `--dry-run` 查看目标。CLI 支持本地源码目录和 tgz 包，更新前备份旧包。Skill 按作用域单独刷新。卸载时先清理需要移除的宿主入口，再移除 CLI。用户修改过的受管文件会被保留并报告冲突。
+
+```powershell
+sdd update --from E:\github\sdd\light-sdd --dry-run
+sdd update --from E:\github\sdd\light-sdd
+sdd update --skills --scope user --host codex
+sdd update --skills --scope project --host codex,claude,qoder
+sdd uninstall --skills --scope project --host codex,claude,qoder
+sdd uninstall --skills --scope user --host codex
+sdd uninstall
+```
 
 ## 一次变更
 
-在已有基线提交的目标 Git 仓库根目录操作。建议创建变更前先处理无关改动，报告统计完整工作区差异。
+工作流命令从当前目录向上定位 Git 工作树根目录。多仓库父目录下请指定目标，例如 `sdd-new refund-filter --project .\light-sdd`。已有非 Git 项目可用 --project 指向包含 sdd/ 的目录做规划。验证和归档需要 Git 提交。报告统计完整工作区差异。
 
 | 你执行的操作 | 助手或开发者完成的工作 |
 | --- | --- |
@@ -71,7 +89,7 @@ sdd-impact $base
 - `sdd/changes/<name>/` 存放三份规划文档和影响报告。同步后移入 `sdd/archive/YYYY-MM-DD-<name>/`。不执行 Git 提交和推送。
 - `sdd/specs/<domain>/spec.md` 为存量规格。变更只涉及一个域，使用稳定 ID。新增写 `## ADDED`，修改写 `## MODIFIED` 和完整替换规则，删除写 `## REMOVED` 和 `Reason:`。仅修复行为的 Bug 不必写增量。同步时拒绝覆盖被并行改动的规则。
 - `sdd/.local/` 默认被 Git 忽略，保存审阅摘要、规格快照和当前变更。请保留此目录。命令异常中断留下锁时，先确认没有其他操作在执行，再清理 `sdd/.local/lock`。
-- 将默认 [模板](templates/) 复制到项目的 `sdd/templates/` 同名位置可覆盖默认内容。保留必填标题和字段。阶段依赖在 [workflow.mjs](src/workflow.mjs)，宿主路径在 [install-skills.mjs](install-skills.mjs)。
+- 将默认 [模板](templates/) 复制到项目的 `sdd/templates/` 同名位置可覆盖默认内容。保留必填标题和字段。阶段依赖在 [workflow.mjs](src/workflow.mjs)，宿主路径在 [skill-bundle.mjs](src/skill-bundle.mjs)。
 - CLI 检查结构与版本，不能证明批准者身份、真实 TDD 时序、语义覆盖或外部消费方完整性。普通归档移动失败时会恢复规格，系统断电不提供跨文件事务保证。
 
 ## 本地开发

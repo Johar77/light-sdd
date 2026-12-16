@@ -1,5 +1,7 @@
 ---
 name: sdd-tdd
+metadata:
+  version: "0.3.0"
 description: Implement approved personal SDD tasks using red, green, refactor and regression checks. Invoked after the task approval handoff.
 ---
 

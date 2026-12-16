@@ -1,5 +1,7 @@
 ---
 name: sdd-fix
+metadata:
+  version: "0.3.0"
 description: Start a personal SDD defect when the user requests sdd-fix. Prepare the problem statement before design.
 ---
 

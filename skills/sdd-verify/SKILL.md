@@ -1,5 +1,7 @@
 ---
 name: sdd-verify
+metadata:
+  version: "0.3.0"
 description: Review personal SDD implementation against the approved spec and inspect the actual diff when the user asks for sdd-verify.
 ---
 

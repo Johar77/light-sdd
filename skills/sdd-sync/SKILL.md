@@ -1,5 +1,7 @@
 ---
 name: sdd-sync
+metadata:
+  version: "0.3.0"
 description: Synchronize approved personal SDD rules and archive a verified change on an explicit sdd-sync request.
 ---
 

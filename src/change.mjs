@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { mkdirSync, readdirSync } from 'node:fs';
 import { exists, local, optional, read, safe, template, write } from './files.mjs';
 import { digest, slug } from './markdown.mjs';
@@ -120,7 +121,7 @@ export class Change {
     const text = read(file);
     this.state.shown = { id, hash: digest(text) };
     this.save();
-    console.log('当前阶段：' + phase[id] + '\n待审阅文件：' + file);
+    console.log('当前阶段：' + phase[id] + '\n待审阅文件：' + resolve(file));
     console.log('下一步：审阅后输入 sdd-continue，确认当前稿并' + (next ? '生成 ' + next.id + '.md' : '开始 TDD 实现'));
     console.log('当前稿 ' + this.state.shown.hash.slice(0, 10) + '\n' + text);
   }

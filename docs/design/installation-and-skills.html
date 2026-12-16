@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light SDD · 安装、运行路径与 Skill 加载方案</title>
+<style>
+:root{--ink:#1c352e;--green:#185a47;--paper:#f7f6f0;--line:#d8dfd6;--muted:#52665e;--accent:#9f451f;scroll-padding-top:25px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+.layout{max-width:1310px;margin:auto;display:grid;grid-template-columns:222px minmax(0,1fr);gap:5vw;padding:40px 4vw 90px}
+aside{position:sticky;top:32px;align-self:start;max-height:92vh;overflow:auto}
+.brand{font-size:24px;font-weight:750;letter-spacing:-.6px;display:block;margin-bottom:25px;text-decoration:none}
+.brand:before{content:"";display:inline-block;width:14px;height:20px;background:var(--green);border-radius:12px 2px;margin-right:10px;vertical-align:-1px}
+a{color:var(--green);text-underline-offset:4px;overflow-wrap:anywhere}
+nav a{display:block;text-decoration:none;padding:7px 12px;font-size:14px;color:var(--muted);border-left:2px solid var(--line)}
+nav a.active,nav a:hover{border-color:var(--green);color:var(--green);background:#e6ede4;font-weight:650}
+aside p,small{font-size:13px;color:var(--muted)}
+main{min-width:0}
+header{background:#183d33;color:#fffdf6;border-radius:16px;padding:clamp(22px,4vw,54px)}
+header p{max-width:44em;color:#dcebe2;margin-bottom:0}
+.eyebrow{font:600 13px/1.6 Consolas,monospace;letter-spacing:1px;color:#badaae}
+h1,h2,h3{line-height:1.38;letter-spacing:-.025em}
+h1{font-size:clamp(29px,3.4vw,48px);margin:20px 0}
+h2{font-size:clamp(23px,2.5vw,32px);margin:0 0 18px}
+h3{font-size:19px;margin:28px 0 8px}
+section{padding:42px 0 24px;border-bottom:1px solid #cbd5ca}
+p{margin:10px 0 16px}
+code,pre{font: .92em/1.65 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere}
+code{color:#215941;background:#e6eee5;padding:2px 4px;border-radius:4px}
+pre{background:#193c33;color:#ecf7e8;padding:18px 21px;border-radius:9px;white-space:pre-wrap}
+.note{padding:15px 20px;background:#fff0db;border-left:4px solid #bd6237;margin:20px 0;color:#763916}
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:20px 0}
+.flow b{padding:10px 14px;border:1px solid #bfd2c2;background:#e7efe5;border-radius:8px;font-size:15px}
+.flow span{color:var(--accent)}
+table{border-collapse:collapse;width:100%;background:#fffefa;font-size:14px;line-height:1.7;margin:18px 0;overflow-wrap:anywhere}
+td,th{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#e4ebe1;color:#274d3c}
+td:first-child{font-weight:600;width:21%}
+li{margin:7px 0}
+ul,ol{padding-left:1.45em}
+.panel{background:#fffefa;border:1px solid var(--line);border-radius:12px;padding:20px;margin:20px 0}
+.panel h3{margin:0 0 14px}
+button{font:inherit;font-size:14px;background:transparent;color:var(--green);border:1px solid #acc1b2;border-radius:6px;padding:7px 12px;cursor:pointer;margin:3px}
+button[aria-pressed=true],button:hover{color:white;background:var(--green)}
+:focus-visible{outline:3px solid #bc6227;outline-offset:3px}
+#result{min-height:8em;margin-bottom:0}
+footer{font-size:14px;margin-top:25px}
+@media(max-width:850px){.layout{display:block;padding:18px}aside{position:static;max-height:none;margin-bottom:18px}.brand{margin:0 0 12px}nav{display:flex;overflow:auto}nav a{white-space:nowrap}aside p{display:none}td,th{padding:9px 7px}td:first-child{width:24%}section{padding-top:30px}.panel{padding:12px}}
+@media print{body{background:white;font-size:11pt}.layout{display:block;padding:0}aside,.panel{display:none}header,pre,.note{background:white;color:black;padding:10px;border:1px solid #aaa}header p,.eyebrow{color:black}h2,h3{break-after:avoid}tr,pre{break-inside:avoid}section{padding:15px 0}a{color:inherit}}
+</style>
+</head>
+<body id="top">
+<div class="layout">
+<aside>
+<a class="brand" href="#top">Light SDD</a>
+<nav aria-label="方案目录"><a href="#baseline">现状与目标</a>
+<a href="#references">三个项目对照</a>
+<a href="#install">安装与初始化</a>
+<a href="#paths">路径解析演示</a>
+<a href="#skills">命令与 Skill</a>
+<a href="#update">更新与恢复</a>
+<a href="#remove">卸载与数据归属</a>
+<a href="#checks">诊断与验收</a></nav>
+<p>设计提案 · 待审阅<br>2026 年 12 月 16 日<br>基线 0.2.0 · 252be5e</p>
+</aside>
+<main>
+<header>
+<div class="eyebrow">LIGHT SDD　/　设计提案　·　待审阅</div>
+<h1>安装、运行路径与<br>Skill 加载机制</h1>
+<p>个人开发建议安装一次 CLI，用 setup 为当前用户接入编码助手。需要团队共享或固定版本的仓库可单独 init。每次执行前确定目标仓库，更新和卸载时按安装记录处理文件。</p>
+</header>
+<section id="baseline">
+<h2>一次请求为什么跳过了需求审阅</h2>
+<p>在 <code>E:\github\sdd</code> 对话里输入带反引号的 <code>sdd-new</code> 后，助手直接修改了代码。随后在临时仓库验证 CLI，首稿也留在了临时仓库。这涉及三个独立环节。</p>
+<table><thead><tr><th>环节</th><th>本机证据</th><th>设计要求</th></tr></thead><tbody><tr><td>命令发现</td><td>早期会话缺少安装目录。复查时 PowerShell 已能解析到 <code>%LOCALAPPDATA%\light-sdd\sdd-new.ps1</code>。</td><td>同时显示当前进程 PATH、持久 PATH 和实际命中的入口。支持绝对路径诊断。</td></tr>
+<tr><td>Skill 发现</td><td>npm 包含 skills/，本次会话技能清单、用户和项目的技能目录均未发现 sdd-new。助手也未主动读取规则。</td><td>接入后展示实际文件和调用方法。区分文件已写入、宿主已发现、会话已执行。</td></tr>
+<tr><td>文件落点</td><td>当前 create() 通过相对路径写入，safe() 以 process.cwd() 为界；没有 .git 也能创建首稿。</td><td>先确定目标根，再创建锁和草稿。成功输出绝对路径，失败提示可执行的纠正命令。</td></tr></tbody></table>
+<p>以下内容记录了安装与宿主接入的设计。各业务变更的需求、设计与任务批准仍由其工作流记录管理。</p>
+<div class="note"><strong>版本说明</strong>　0.2.0 是设计基线。0.3.0 加入 <code>sdd</code> 管理入口、<code>--project</code> 和 <code>sdd-status</code> Skill。实际命令和参数见<a href="../../README.md">使用说明</a>。</div>
+</section>
+<section id="references">
+<h2>三个项目如何把工具交给宿主</h2>
+<table><thead><tr><th>本地版本</th><th>实现与证据</th><th>Light SDD 取舍</th></tr></thead><tbody><tr><td><a href="../../../OpenSpec/docs/supported-tools.md">OpenSpec</a><br>7413e41</td><td><a href="../../../OpenSpec/src/core/config.ts">工具配置</a>将 Codex 指向 .agents。<a href="../../../OpenSpec/src/core/update.ts">更新逻辑</a>识别全局和项目资源，<a href="../../../OpenSpec/src/core/shared/shared-skill-install.ts">共享安装器</a>按目标计算写入与清理。</td><td>采用 init、明确作用域和宿主对应的调用示例。保留轻量目录，首版按当前项目刷新。</td></tr>
+<tr><td><a href="../../../superpowers/.codex-plugin/plugin.json">Superpowers</a><br>22f0b46</td><td>Codex 插件声明 ./skills/，此版本 manifest 的 hooks 为空。<a href="../../../superpowers/hooks/hooks.json">Hook 配置</a>与<a href="../../../superpowers/hooks/session-start">启动脚本</a>展示了在支持的宿主中注入 using-superpowers 的做法。</td><td>先提供可显式发现的 Skill 和简短项目引导。按宿主验证 Hook 后再选择接入，禁止将启动提示视为审批。</td></tr>
+<tr><td><a href="../../../my-ai-infra/docs/usage.md">my-ai-infra</a><br>c5fd4a2</td><td><a href="../../../my-ai-infra/src/store.mjs">setup</a>记录全局目标与摘要，写入前备份。<a href="../../../my-ai-infra/src/project.mjs">项目同步</a>处理本地冲突，<a href="../../../my-ai-infra/src/discovery.mjs">发现逻辑</a>给出宿主提示。</td><td>采用清单、内容摘要、冲突保留和恢复记录。每个作用域保留一份正文，其他宿主优先使用相对目录软链接，必要时回退到副本。</td></tr></tbody></table>
+<p>比较依据为同一工作区的源码快照。上表链接依赖三个同级仓库。原始实现可从 <a href="../../package.json">命令清单</a>、<a href="../../install-skills.mjs">安装脚本</a>、<a href="../../src/cli.mjs">分发入口</a>、<a href="../../src/files.mjs">文件操作</a> 和 <a href="../../src/git.mjs">Git 基线</a> 对照阅读。</p>
+</section>
+<section id="install">
+<h2>个人多仓库共用，项目按需接入</h2>
+<p>个人开发优先选 <code>sdd setup --host codex</code>。跨项目复用 Skill 时，每个仓库仍独立保存需求和审批。<a href="#sharing">对比 setup 与 init</a> · <a href="#versions">查看版本更新规则</a></p>
+<p>建议新增单一管理入口 <code>sdd</code>，保留全部 <code>sdd-*</code> 工作流命令。安装前检查 Node.js ≥ 22、npm、Git、目标目录权限及同名命令。遇到其他工具占用 sdd 时列出所有路径并停止，允许使用完整入口路径。</p>
+<div class="flow"><b>检查运行环境</b><span>→</span><b>打包私有源码</b><span>→</span><b>安装 CLI</b><span>→</span><b>选择宿主与范围</b><span>→</span><b>验证一次会话</b></div>
+<h3>本机安装示例 · PowerShell</h3>
+<p>下例前半段使用现有 npm 能力，示例前缀沿用本机目录。正式安装器应为每次打包创建独立临时目录，逐步检查退出码，并在失败后停止。当前包为 private，默认采用本地发布物。避免依赖跨盘目录链接。</p>
+<pre>$source = 'E:\github\sdd\light-sdd'
+$prefix = Join-Path $env:LOCALAPPDATA 'light-sdd'
+Set-Location -LiteralPath $source
+$stage = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid()))
+$archive = npm.cmd pack --silent --ignore-scripts --pack-destination $stage.FullName
+if ($LASTEXITCODE -ne 0) { throw '打包失败' }
+npm.cmd install -g --ignore-scripts --prefix $prefix (Join-Path $stage.FullName $archive)
+if ($LASTEXITCODE -ne 0) { throw '安装失败' }
+&amp; "$prefix\sdd-new.cmd" --help</pre>
+<p>默认 npm 前缀可写且已在 PATH 时优先复用。自定义前缀先检查当前和用户 PATH，按规范化路径去重，仅在用户选择持久配置时追加并记录归属。老进程可用完整路径，新会话再用 Get-Command -All 核对解析顺序。</p>
+<h3>当前可用的项目接入</h3>
+<pre>Set-Location -LiteralPath 'E:\github\sdd\light-sdd'
+node .\install-skills.mjs codex
+Get-Item .\.agents\skills\sdd-new\SKILL.md</pre>
+<p>脚本从自身所在目录读取八份 Skill，写入调用目录。已有同名文件会触发预检失败。用在其他仓库时，先进入目标根目录，再以绝对路径调用该脚本。</p>
+<h3>提议的接入方式</h3>
+<table><thead><tr><th>入口</th><th>范围与行为</th><th>成功依据</th></tr></thead><tbody><tr><td><code>sdd init --host codex</code></td><td>默认项目级。解析根目录，在项目内建立独立的 Skill 基准目录及宿主入口；可选 --guide 写入带边界的引导段。</td><td>列出写入、复用、冲突及下一步调用示例。再次运行相同输入应零写入。</td></tr>
+<tr><td><code>sdd setup --host codex</code></td><td>显式选择用户级，放到用户主目录的 .agents/skills，适合多仓库个人使用。</td><td>无需业务仓库。报告可能出现的同名项目副本。</td></tr>
+<tr><td><code>sdd doctor</code></td><td>只读检查程序、根目录与 Skill。支持 --host、--project 和 --json。</td><td>分别显示每一层的证据与修复方式，不创建 sdd/.local。</td></tr>
+<tr><td><code>sdd --version</code></td><td>从实际运行包读取版本和构建摘要。</td><td>可区分相同版本号的不同本地包。</td></tr></tbody></table>
+</section>
+<section id="paths">
+<h2>从哪里执行，文件就应该写到哪里吗？</h2>
+<p>明确区分调用目录、安装位置、源码目录、用户主目录和目标项目。以此工作区为例，<code>E:\github\sdd</code> 是多个仓库的父目录，Light SDD 自身的变更应写到 <code>E:\github\sdd\light-sdd</code> 内。</p>
+<div class="panel"><h3>切换启动位置，预览拟议行为</h3>
+<div id="choices" role="group" aria-label="启动位置"><button aria-pressed="true">仓库根目录</button><button aria-pressed="false">src 子目录</button><button aria-pressed="false">多仓库父目录</button><button aria-pressed="false">显式指定项目</button><button aria-pressed="false">临时仓库</button></div>
+<pre id="result" aria-live="polite"></pre>
+<small>离线模拟，仅展示路径。假设变更名可用；实际同名首稿已存在时应提示查看状态。</small></div>
+<table><thead><tr><th>路径</th><th>解析规则</th></tr></thead><tbody><tr><td>调用目录 C</td><td>启动时保存 cwd。命令行传入的 --project、--from 和包路径均相对 C 解析一次，之后传递绝对路径。</td></tr>
+<tr><td>包根 B</td><td>由模块 URL 定位，读取 B/templates、B/skills 和 package.json。npm 前缀根据真实入口、包归属与命令垫片交叉确认。</td></tr>
+<tr><td>项目根 P</td><td>显式 --project 优先，必须指向对应仓库顶层。否则运行 git -C C rev-parse --show-toplevel，使用当前工作树的实际顶层。禁止扫描子目录猜测目标。</td></tr>
+<tr><td>用户根 H</td><td>通过系统用户主目录定位。用户级受管记录位于 H/.light-sdd/，与项目状态分开。用户目录和包目录均不作隐式项目回退。</td></tr>
+<tr><td>业务文件</td><td>P/sdd/changes/&lt;name&gt;/requirements.md、P/sdd/.local/active、P/sdd/specs/ 和 P/sdd/archive/。模板优先 P/sdd/templates/，缺失时读 B/templates/。</td></tr></tbody></table>
+<h3>执行顺序和边界</h3>
+<ol><li>先处理帮助、版本和纯安装命令。业务命令先解析 P，再获取 P 下的锁，所有读写和 Git 子进程共享 P。建议在 CLI 入口统一切换一次工作目录，复用现有相对路径实现。</li>
+<li>非 Git 且没有显式项目时停止，提示 <code>sdd-new lifecycle-check --project .\light-sdd</code>。为兼容旧目录，显式指向已有 sdd/ 的非 Git 项目时允许规划与状态查询，验证和同步仍要求有效提交。</li>
+<li>Git 子模块、嵌套仓库和 worktree 以 Git 返回的当前工作树为准。空分支可规划，归档前检查 HEAD。路径含空格或中文时采用参数数组，拒绝越界、目录联接和符号链接重定向写入。</li>
+<li>临时 Git 仓库本身也会通过根目录检查。助手知道目标项目时先比对规范化根路径，发现不一致先停止。输出项目根与绝对文件名，避免把测试输出当作正式交付。</li></ol>
+</section>
+<section id="skills">
+<h2>终端命令和对话请求如何汇合</h2>
+<h3>终端入口</h3>
+<div class="flow"><b>PowerShell 查找 PATH</b><span>→</span><b>npm 命令垫片</b><span>→</span><b>bin/*.mjs</b><span>→</span><b>解析项目根</b><span>→</span><b>工作流状态机</b></div>
+<p>终端执行 <code>sdd-new lifecycle-check</code> 接受小写短名，生成模板并显示下一步。填写业务内容需要开发者或助手参与。保留已有短名语义，<code>update</code> 作为短名时仍表示一项功能需求。程序维护使用独立的 <code>sdd update</code> 和 <code>sdd uninstall</code>。</p>
+<h3>对话入口</h3>
+<div class="flow"><b>宿主发现元数据</b><span>→</span><b>用户选择 Skill</b><span>→</span><b>读取 SKILL.md</b><span>→</span><b>助手调用 CLI</b><span>→</span><b>展示首稿并停下</b></div>
+<p>安装器检查每份 SKILL.md 的 name、description、metadata.version 和引用目标，按作用域部署，保留相邻 Skill 的相对引用。宿主何时刷新由宿主决定。入口存在仅说明文件已部署，实际发现需要在技能列表或新会话中核对。</p>
+<table><thead><tr><th>宿主</th><th>建议项目目录</th><th>发现与验证</th></tr></thead><tbody><tr><td>Codex</td><td><code>.agents/skills/sdd-new/SKILL.md</code></td><td>按本地参考项目的约定，在支持显式 Skill 的客户端选中 <code>$sdd-new</code>。核对列表，再提出需求。普通反引号、斜杠文本都不能用作已执行的证据。</td></tr>
+<tr><td>Claude Code</td><td><code>.claude/skills/sdd-new/SKILL.md</code></td><td>从该项目打开会话，检查技能菜单中实际显示的名称。若宿主列出了 /sdd-new，再进行调用测试。</td></tr>
+<tr><td>Qoder</td><td><code>.qoder/skills/sdd-new/SKILL.md</code></td><td>沿用已有安装目录。先验证宿主版本的发现与调用方式，未验证时给出文件和 CLI 路径。</td></tr></tbody></table>
+<p>首版用户级 setup 先支持 Codex。其他宿主只有完成目录和发现测试后才开放用户级接入。同名副本跨作用域时比较来源和摘要，内容不同则报告冲突并引导选择保留范围，避免依赖未知的宿主优先级。</p>
+<h3 id="sharing">setup 和 init 如何选择</h3>
+<p>两个入口可独立使用。以 Codex 为例，选择取决于谁需要共享这套规则。</p>
+<table>
+<thead><tr><th>选择依据</th><th><code>sdd setup --host codex</code></th><th><code>sdd init --host codex</code></th></tr></thead>
+<tbody>
+<tr><td>适用场景</td><td>个人开发，在多个仓库使用同一套规则。</td><td>团队共享、固定版本或定制项目规则。</td></tr>
+<tr><td>执行位置</td><td>任意目录，无需 Git 仓库。</td><td>目标 Git 仓库内，也可用 --project 指定仓库。</td></tr>
+<tr><td>执行频率</td><td>每个用户首次接入该宿主时执行一次。</td><td>每个需要独立配置的仓库执行一次。</td></tr>
+<tr><td>实体目录</td><td><code>~/.agents/skills/</code></td><td><code>&lt;project&gt;/.agents/skills/</code></td></tr>
+<tr><td>更新和卸载</td><td><code>--scope user</code> 影响使用这份用户级资源的仓库。</td><td><code>--scope project</code> 仅管理指定仓库。</td></tr>
+</tbody></table>
+<p>若已存在用户级同名 Skill，init 应报告来源并提示复用，显式选择项目独立管理后再部署。两种方式都将业务文档写入目标仓库的 <code>sdd/</code>。例如，在当前仓库运行时，首稿位于 <code>E:\github\sdd\light-sdd\sdd\changes\&lt;name&gt;\requirements.md</code>。</p>
+<h3>多工具共享一份 Skill</h3>
+<p>当前 install-skills.mjs 为每个宿主复制文件。提案参考 <a href="../../../OpenSpec/src/core/shared/skill-links.ts">OpenSpec 的目录链接与复制回退</a>和 <a href="../../../my-ai-infra/src/assets.mjs">my-ai-infra 的宿主入口映射</a>。每个作用域、每个 Skill 保存一份基准目录。Codex 直接读取，其他已验证支持链接的宿主按需创建入口。以下以项目级三工具共用为例。</p>
+<pre>P/  项目根目录
+├── .agents/skills/sdd-new/SKILL.md    实体文件，Codex 直接读取
+├── .claude/skills/sdd-new  → ../../.agents/skills/sdd-new
+└── .qoder/skills/sdd-new   → ../../.agents/skills/sdd-new</pre>
+<p>用户级共享沿用同样的相对路径。以下为三个宿主都通过链接兼容性测试后的目标布局。</p>
+<pre>C:\Users\Administrator\
+├── .agents\skills\
+│   ├── sdd-new\SKILL.md
+│   ├── sdd-fix\SKILL.md
+│   └── sdd-continue\SKILL.md
+├── .claude\skills\sdd-new  → ..\..\.agents\skills\sdd-new
+└── .qoder\skills\sdd-new   → ..\..\.agents\skills\sdd-new</pre>
+<p>更新共享正文一次，所有链接入口都指向新内容。已打开的会话可能缓存旧内容，需在宿主中重新加载或新开会话验证。独立副本按清单分别更新。</p>
+<p>仅链接单个 Skill 目录。每个宿主还要部署其依赖的相邻 Skill，例如 sdd-continue 引用的 sdd-debug 和 sdd-tdd。用户级和项目级各自管理，项目链接不跨到用户主目录或 npm 安装目录。共用 .agents 会让使用该目录的其他宿主也有机会发现这些 Skill，要求严格隔离时选择宿主独立副本。</p>
+<ul>
+<li><strong>安装与诊断。</strong> 相同目标路径去重。先检查目录边界与现有入口，再按宿主能力选择直接读取、相对软链接或完整副本。Windows 权限受限、Git 将链接检出为文本或宿主不跟随链接时，报告原因并在确认归属后用副本。doctor 展示每个入口的类别、真实目标、版本和摘要。</li>
+<li><strong>更新。</strong> 仅写经过校验的实体目录。用 lstat 和 readlink 核对受管链接，禁止通过链接写入。共享正文的改动对所有引用方可见；副本按原摘要逐项刷新。链接被改指或正文被本地修改时报告冲突。</li>
+<li><strong>卸载。</strong> 先解除指定宿主的受管链接或清理未修改副本。若仍有其他宿主引用，保留共享目录，提示 Codex 仍可能发现该目录。最后一个入口移除后，核对清单和摘要，再清理未修改的受管实体文件。</li>
+</ul>
+<h3 id="versions">Skill 版本与内容校验</h3>
+<p>随包提供的 9 个 Skill 均使用 <code>metadata.version</code>，与包版本 <code>0.3.0</code> 一致。已安装的旧副本需要单独刷新。<a href="../../skills/sdd-new/SKILL.md">sdd-new/SKILL.md</a></p>
+<pre>---
+name: sdd-new
+metadata:
+  version: "0.3.0"
+description: Start a personal SDD feature when the user requests sdd-new. Create only the requirements draft.
+---</pre>
+<p>metadata.version 使用字符串，与 Light SDD 发行版本同步。发布时应逐项对照 package.json。旧文件缺少字段时标记为版本未知，继续核对安装清单。版本标识发行批次，SHA-256 识别同版本的本地编辑。宿主加载仍依赖目录发现和技能描述。</p>
+<p><code>name</code> 标识技能，<code>description</code> 帮助宿主匹配请求。安装清单另行记录归属、目标路径、入口类型、链接指向和已安装文件摘要。下表以更新至 0.3.0 为例。</p>
+<table>
+<thead><tr><th>已安装 → 目标</th><th>校验结果</th><th>操作</th></tr></thead>
+<tbody>
+<tr><td>0.2.0 → 0.3.0</td><td>归属明确，本地摘要等于上次安装摘要。</td><td>备份并更新，复核新摘要后提交清单。</td></tr>
+<tr><td>0.2.0 → 0.3.0</td><td>本地文件已修改，且与新版不同。</td><td>保留本地内容，保存候选并提示冲突。</td></tr>
+<tr><td>0.3.0 → 0.3.0</td><td>安装记录、当前文件和目标摘要一致。</td><td>跳过，无文件写入。</td></tr>
+<tr><td>未知 → 0.3.0</td><td>旧文件缺少版本字段。</td><td>核对安装记录和摘要。归属无法确认时保留原件。</td></tr>
+</tbody></table>
+<h3>命令与技能对应关系</h3>
+<table><thead><tr><th>入口</th><th>当前形态</th><th>职责与建议</th></tr></thead><tbody><tr><td>sdd-new / sdd-fix</td><td>CLI + Skill</td><td>创建 requirements.md 或 bugfix.md，助手补足业务信息并停下。描述里出现“卸载”或“更新”不触发维护。</td></tr>
+<tr><td>sdd-status</td><td>CLI + Skill</td><td>调用 CLI 展示项目根、当前阶段、待审阅文件、已有确认和下一步。展示草稿时记录审阅摘要。</td></tr>
+<tr><td>sdd-continue</td><td>CLI + Skill</td><td>收到针对当前稿的明确确认才调用一次。若展示后内容已变化，要求重审。禁止先刷新摘要再代替用户批准。</td></tr>
+<tr><td>sdd-debug / sdd-tdd</td><td>仅 Skill</td><td>分别负责根因调查、开工后的测试驱动实现。按已有相对路径由工作流引用。</td></tr>
+<tr><td>sdd-verify / sdd-impact / sdd-sync</td><td>CLI + Skill</td><td>验证证据、分析影响、合并并归档。保留 sdd-sync 的业务含义。</td></tr></tbody></table>
+<h3>示例请求的期望结果</h3>
+<pre>$sdd-new 为 Light SDD 增加更新与卸载功能，参考同目录三个工具</pre>
+<p>助手选择已确认的仓库根，提取短名，检查活动变更。首次创建时调用 sdd-new 一次，读取现有规格，填写首稿，再运行 sdd-status 展示内容与路径。已有 lifecycle-check 时展示已有稿并按用户要求修订。仅在需求、设计、任务依次确认后进入编码。</p>
+<div class="note">拟议的 <code>--guide</code> 仅在项目 AGENTS.md 的受管区块中声明路由和审阅规则，保留区块外正文。宿主没有加载 Skill 时可要求助手直接读取目标文件并报告路径。CLI 能约束经过它的阶段推进，无法拦截助手从编辑器直接写码。需要强制约束时另行评审宿主权限或检查机制。</div>
+</section>
+<section id="update">
+<h2>按实际安装位置更新，保留本地修改</h2>
+<p>将 CLI 版本和项目副本分开追踪。默认更新当前命中的 CLI，显式刷新所选作用域。用户可先检查计划，项目更新不跨仓库传播。</p>
+<pre>sdd update --from "E:\github\sdd\light-sdd" --dry-run
+sdd update --from "E:\github\sdd\light-sdd"
+sdd update --skills --scope project --host codex --project .\light-sdd
+sdd update --skills --scope user --host codex</pre>
+<p>示例的第三条命令从 E:\github\sdd 执行。--from 支持本地源码目录或已打包的 tgz。--skills 直接使用当前安装包。两种操作分次执行，各自报告结果。</p>
+<h3>CLI 更新事务</h3>
+<ol><li>枚举实际命令、入口文件、安装前缀和包名。区分源码直跑、目录链接、普通 npm 包。识别冲突、失效链接或多份命令指向不同包时阻止自动替换，输出精确路径。</li>
+<li>在临时目录打包并验证名称、Node 引擎、入口清单和资源完整性。隔离前缀试装并运行 --help 和最小建稿演练。相同摘要跳过，降级需显式选择。</li>
+<li>在用户状态目录按前缀加锁，保存原版本可重装包和文件摘要。备份不可恢复时停止。对目标前缀运行 npm 安装，使用参数数组、禁用脚本，避开业务目录。Windows 下由包目录外的辅助进程收尾。</li>
+<li>通过原入口复查版本、构建摘要及核心命令。失败时重装旧包并复验，恢复失败保留日志和备份并列明手动恢复命令。成功后提示哪些当前作用域 Skill 已过期。</li></ol>
+<h3>Skill 的三方比较</h3>
+<p>以安装清单记录的旧摘要为基线，对照目标文件和新版内容。文件比较使用原始字节的 SHA-256，受管引导只计算区块摘要。</p>
+<table><thead><tr><th>磁盘与清单</th><th>更新动作</th><th>再次执行</th></tr></thead><tbody><tr><td>目标缺失，新版提供</td><td>已明确选中的技能补装，列出新建路径。</td><td>内容相同则跳过。</td></tr>
+<tr><td>本地等于旧版</td><td>新版有变化则备份后替换，已移除的受管文件列入清理计划。</td><td>写后校验，更新摘要。</td></tr>
+<tr><td>本地有修改</td><td>保留正文，将候选放到宿主扫描范围外的恢复目录；若本地已与新版一致可刷新已有记录。</td><td>输出差异，等待人工合并。</td></tr>
+<tr><td>同名但无归属记录</td><td>按旧版安装或用户文件处理。允许显式认领与已知发行内容一致的文件。</td><td>缺少来源证据时不接管。</td></tr>
+<tr><td>路径越界、未知链接或写入期间有变化</td><td>中止本次写入，按日志恢复已经写入且未再次变化的目标。</td><td>重新预检，给出冲突清单。</td></tr></tbody></table>
+<p>每个作用域单独预检和加锁，记录计划、备份、已应用项和提交状态。临时文件与目标同卷，原子替换单文件，清单最后提交。中断后优先检查未完成日志；仅恢复内容仍与本次写入摘要匹配的文件。</p>
+</section>
+<section id="remove">
+<h2>让每次卸载都有明确边界</h2>
+<p>默认 <code>sdd uninstall</code> 只卸载当前 CLI。若同时清理 Skill，先逐个执行对应范围的清理，再移除程序。预览必须列出前缀、项目、将删除的文件、冲突和保留项。</p>
+<pre>sdd uninstall --skills --scope project --host codex --dry-run
+sdd uninstall --skills --scope project --host codex
+sdd uninstall --skills --scope user --host codex
+sdd uninstall --dry-run
+sdd uninstall</pre>
+<table><thead><tr><th>对象</th><th>所有权与清理规则</th></tr></thead><tbody><tr><td>CLI 与命令入口</td><td>委托 npm uninstall -g --prefix &lt;已核实前缀&gt; light-sdd。按该前缀核对移除结果，若 PATH 又命中另一份则单独报告。</td></tr>
+<tr><td>自定义 PATH 项</td><td>仅移除本工具明确添加、当前仍精确匹配且没有其他程序依赖的专用路径。已有共享 npm 目录与未知来源记录保留。</td></tr>
+<tr><td>受管项目及用户 Skill</td><td>仅删除目标范围内清单列出且摘要一致的文件。保留定制、未知、无归属及冲突文件，只回收已空的受管子目录。</td></tr>
+<tr><td>项目引导</td><td>仅移除边界与摘要均匹配的受管区块。用户正文、其他工具区块及用户创建的文件保留。</td></tr>
+<tr><td>项目资料</td><td>保留 sdd/changes、specs、archive、templates、.local 和检查脚本。卸载和更新都不得修改已有确认。</td></tr>
+<tr><td>恢复数据</td><td>保留冲突候选和未完成记录。完整卸载时报告残留位置。再次清理已移除的受管文件视为成功。</td></tr></tbody></table>
+<h3>安装记录的最小字段</h3>
+<pre>H/.light-sdd/installs/&lt;prefix-id&gt;.json     CLI 归属和恢复信息
+H/.light-sdd/skills/&lt;scope-id&gt;.json        安装范围、宿主与相对文件清单
+H/.light-sdd/recovery/&lt;operation-id&gt;/      备份、候选和操作日志</pre>
+<p>记录 schemaVersion、包版本、构建摘要、规范化根路径、安装来源、作用域、宿主和每个目标的相对路径及摘要。ID 由规范化路径和作用域生成。仓库迁移后重新核对实际路径与内容，不凭旧绝对路径执行删除。业务状态仍归原有 sdd/.local 管理。</p>
+</section>
+<section id="checks">
+<h2>如何证明从安装到首稿都能用</h2>
+<h3>本机故障复盘 · 拟议的 doctor 输出</h3>
+<pre>CLI         OK        %LOCALAPPDATA%\light-sdd\sdd-new.ps1
+PACKAGE     DRIFT     安装包和源码入口行为不同
+PROJECT     REQUIRED  E:\github\sdd 是多仓库父目录
+SKILL       MISSING   目标项目与用户目录均缺少 sdd-new
+SESSION     UNKNOWN   需要宿主侧确认
+建议        sdd init --host codex --project .\light-sdd</pre>
+<p>示例按此前检查结果编写。只有显式给定源码或记录含可验证来源时才报告版本漂移。doctor 不依赖 sdd-status 写审阅摘要。建议退出码 0 表示本地检查通过，1 表示执行失败，2 表示参数或路径问题，3 表示冲突，4 表示需要恢复。宿主会话未知单独显示。</p>
+<h3>验收矩阵</h3>
+<table><thead><tr><th>场景</th><th>操作</th><th>可观察结果</th></tr></thead><tbody><tr><td>首次安装</td><td>在包含空格的独立前缀安装，打开新终端。</td><td>七个工作流入口和管理入口均指向同一包，帮助与版本可读。</td></tr>
+<tr><td>旧会话</td><td>保留未刷新的 PATH，用绝对路径运行诊断。</td><td>区分进程缺失与持久配置缺失，重复执行没有重复 PATH 项。</td></tr>
+<tr><td>根路径</td><td>从根、src、父目录、显式路径分别建稿。</td><td>根和 src 结果相同。父目录失败且无锁、无 sdd/；指定仓库后写到目标根。</td></tr>
+<tr><td>隔离仓库</td><td>分别在临时仓库、嵌套仓库和 worktree 运行。</td><td>显示实际根；已有明确目标且不匹配时停止。其他仓库无改动。</td></tr>
+<tr><td>宿主加载</td><td>安装前后分别检查技能列表，选择 sdd-new 发出功能请求。</td><td>能读取对应说明，展示首稿绝对路径。设计、任务及业务代码均未生成或更改。</td></tr>
+<tr><td>审批回归</td><td>确认后修改上游文件，再次推进。</td><td>每次只推进一步，失效确认要求重审，维护操作无审批副作用。</td></tr>
+<tr><td>升级与回滚</td><td>分别传入有效新版、错误包、故障包；模拟中途退出。</td><td>成功时原入口可用，失败时旧版可用或明确提示恢复；恢复有据可查。</td></tr>
+<tr><td>本地定制</td><td>修改一个 Skill，另建同名未知文件，刷新两次。</td><td>定制保留，未知文件保留，未修改文件更新一次，报告冲突。</td></tr>
+<tr><td>卸载与重装</td><td>分别清理项目、用户和 CLI，重装后查看原变更。</td><td>只移除受管目标。原首稿、规格、归档和已确认记录摘要一致。</td></tr>
+<tr><td>并发与越界</td><td>同时启动两次更新，设置链接指向仓库外。</td><td>第二次报告锁冲突，外部目标零写入。</td></tr></tbody></table>
+<h3>建议实施顺序</h3>
+<ol><li><strong>先验证路径。</strong> 将项目解析放在 <a href="../../src/cli.mjs">CLI 分发</a> 的锁之前。覆盖工作树、父目录、现有非 Git 数据和各工作流入口。</li>
+<li><strong>再打通宿主。</strong> 提取 <a href="../../install-skills.mjs">现有安装器</a> 的复制与预检逻辑，增加清单、项目初始化、用户接入和诊断。保留原脚本兼容入口，补齐 sdd-status Skill。</li>
+<li><strong>最后实现维护。</strong> 使用独立前缀做安装、更新、回滚、卸载与重装测试。运行 npm run verify，分别记录 Windows 实测、其他平台结果与宿主会话证据。</li></ol>
+<div class="note"><strong>待评审选择</strong>　个人开发建议优先采用用户级 setup，团队共享和版本固定按需使用项目级 init。每个作用域内优先共享 Skill 目录，链接受限时回退到副本。维护操作使用独立 sdd 管理命令，项目引导区块显式启用。</div>
+</section>
+<footer><a href="sdd-lite-design.html">原有工作流设计</a>　·　<a href="../../README.md">当前使用说明</a>　·　<a href="#top">回到顶部 ↑</a></footer>
+</main>
+</div>
+<script>
+const root = 'E:\\github\\sdd\\light-sdd';
+const parent = 'E:\\github\\sdd';
+const temp = '%TEMP%\\check-light-example';
+const examples = [[root,root],[root+'\\src',root],[parent,null],[parent,root],[temp,temp]];
+const buttons = [...document.querySelectorAll('#choices button')];
+function preview(index) {
+  const [cwd, project] = examples[index];
+  const command = 'sdd-new lifecycle-check' + (index === 3 ? ' --project .\\light-sdd' : '');
+  const lines = ['启动目录  ' + cwd, '执行命令  ' + command];
+  if (project) {
+    lines.push('项目根    ' + project, '首稿路径  ' + project + '\\sdd\\changes\\lifecycle-check\\requirements.md');
+    if (index === 4) lines.push('仅用于隔离测试。若目标为 Light SDD 源码库，助手应在执行前停止。');
+  } else {
+    lines.push('停止执行  当前目录不在 Git 工作树内。', '纠正方式  明确指定 --project .\\light-sdd');
+  }
+  document.querySelector('#result').textContent = lines.join('\n');
+  buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)));
+}
+buttons.forEach((button,i) => button.addEventListener('click',() => preview(i)));
+preview(0);
+const sections = [...document.querySelectorAll('section')];
+const links = [...document.querySelectorAll('nav a')];
+function highlight() {
+  const current = sections.filter(section => section.getBoundingClientRect().top <= 110).pop() || sections[0];
+  links.forEach(link => link.classList.toggle('active',link.hash === '#' + current.id));
+}
+window.addEventListener('scroll',highlight,{passive:true});
+highlight();
+</script>
+</body>
+</html>
