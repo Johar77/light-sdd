@@ -26,7 +26,7 @@ export function skillBundle(version, source = directory) {
         !/^description: .+/m.test(header)) throw Error('Skill 元数据不匹配：' + name);
     skills.set(name, files);
   }
-  for (const name of ['new','fix','continue','status','apply','verify','impact','sync']) {
+  for (const name of ['new','fix','continue','status','apply','verify','impact','sync','explore']) {
     if (!skills.has('sdd-' + name)) throw Error('缺少 Skill：sdd-' + name);
   }
   for (const [name, files] of skills) {

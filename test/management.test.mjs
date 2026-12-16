@@ -63,11 +63,11 @@ test('shared skills, idempotence, scoped uninstall and local changes', t => {
   assert.ok(!fs.existsSync(path('.agents')));
   manage(init);
   assert.doesNotMatch(manage(init), /写入|链接/);
-  assert.equal(fs.readdirSync(path('.agents/skills')).length, 8);
+  assert.equal(fs.readdirSync(path('.agents/skills')).length, 9);
   assert.match(read('.claude/skills/sdd-status/SKILL.md'), /name: sdd-status/);
   const report = JSON.parse(manage(['doctor','--json']));
   assert.equal(report.project, cwd);
-  assert.equal(report.entries.filter(entry => entry.current).length, 8);
+  assert.equal(report.entries.filter(entry => entry.current).length, 9);
   const remove = ['uninstall', '--skills', '--scope', 'project', '--host'];
   manage([...remove, 'claude']);
   assert.ok(!fs.existsSync(path('.claude/skills/sdd-new')));
@@ -85,7 +85,7 @@ test('setup and init isolate scopes and support explicit copies', t => {
   manage(['init'], cwd, 2);
   manage(['init', '--host', 'codex,claude', '--local', '--copy']);
   assert.equal(fs.lstatSync(path('.claude/skills/sdd-new')).isSymbolicLink(), false);
-  assert.equal(JSON.parse(manage(['doctor','--json'])).duplicates.length, 8);
+  assert.equal(JSON.parse(manage(['doctor','--json'])).duplicates.length, 9);
   manage(['uninstall', '--skills', '--scope', 'user']);
   assert.ok(!fs.existsSync(path('fake home/.agents/skills/sdd-new')));
   assert.match(read('.agents/skills/sdd-new/SKILL.md'), /metadata:\s+version:/);

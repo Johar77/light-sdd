@@ -56,7 +56,8 @@ sdd uninstall
 
 | 你执行的操作 | 助手或开发者完成的工作 |
 | --- | --- |
-| `sdd-new refund-filter` | 只创建 [requirements.md](templates/requirements.md) 首稿。 |
+| `sdd-explore`（Skill，无命令） | 需求还有实质歧义时先与用户澄清：一次一个聚焦问题，先查后问，决策只留在对话里，不创建也不修改任何文件。`sdd-new` 建稿前会加载它。 |
+| `sdd-new refund-filter` | 澄清需求后只创建 [requirements.md](templates/requirements.md) 首稿，并展示假设、验收条件和未决问题。 |
 | `sdd-fix refund-page-reset` | 一次创建 [bugfix.md](templates/bugfix.md)、[design.md](templates/design.md) 和 [task.md](templates/task.md)。按系统化调试调查复现、模式对比、单变量假设实验，再写根因验证、修复设计和任务。 |
 | `sdd-continue` | 功能确认需求首稿，一次生成设计与任务。修复没有待确认稿，只补齐缺失稿件并展示待审内容。 |
 | `sdd-apply` | 校验三份文档的完整性并一并登记审批，授权开工。编码助手按 [TDD 指引](skills/sdd-apply/references/tdd.md) 执行红灯、绿灯、重构和回归。 |
@@ -64,6 +65,8 @@ sdd uninstall
 | `sdd-sync` | 再次执行项目检查，自动检查 [impact.md](templates/impact.md)，合并规格，移入归档。 |
 
 随时运行无参数的 `sdd-status` 查看当前阶段、已有确认、待审阅文件和下一步。开工后列出剩余任务。它不选择其他变更，也不代替人工批准。
+
+**需求澄清**　助手执行 `sdd-new` 前先澄清需求：只有会影响范围、对外可观察行为、兼容性或验收标准的歧义才必须追问，小细节自行假设并写进草稿。澄清不等于批准，草稿仍由人确认。
 
 **终端操作**　CLI 生成待填写的模板。功能首稿填好后运行 `sdd-status` 展示当前版本，阅读后再运行 `sdd-continue` 确认并生成设计与任务；此时若文件自展示后变化，本次只展示并提示重审。设计与任务有问题就继续修改并重新 `sdd-status`，没有问题就运行 `sdd-apply`：它逐份校验文档完整性，通过后登记审批并授权开工，也可在宿主中用同名 Skill 交由助手执行 TDD。中断后可以再次运行 `sdd-apply` 继续未完成的任务。
 

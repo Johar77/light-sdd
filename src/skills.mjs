@@ -16,6 +16,7 @@ const guideStart = '<!-- light-sdd:start -->';
 const guideEnd = '<!-- light-sdd:end -->';
 const guide = [guideStart,
   'When asked for sdd-* workflows, read .agents/skills/<skill>/SKILL.md first.',
+  'Clarify an unclear request with sdd-explore before any draft exists; it never writes files.',
   'Confirm the repository root. For sdd-new prepare only the requirements draft; for sdd-fix write bugfix, design and task drafts in one pass.',
   'Show sdd-status and wait for explicit review. Begin implementation on an explicit sdd-apply request, which validates and approves the drafts.',
   guideEnd].join('\n');

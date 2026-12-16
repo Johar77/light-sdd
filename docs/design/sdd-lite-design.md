@@ -1,16 +1,16 @@
 
 # 个人轻量 SDD 工具设计文档
 
-> 本页保留早期设计和示例。当前工作流是 0.4.0：功能确认需求后一次生成设计与任务，修复一次生成三份，`sdd-apply` 校验完整性并登记审批后授权开工。安装和命令用法见 [项目 README](../../README.md)。文中的逐步演练、命令输出和 Skill 全文是 0.3.0 及更早版本的快照。
+> 本页保留早期设计和示例。当前工作流是 0.5.0：需求不清楚时先用 `sdd-explore` 澄清，功能确认需求后一次生成设计与任务，修复一次生成三份，`sdd-apply` 校验完整性并登记审批后授权开工。安装和命令用法见 [项目 README](../../README.md)。文中的逐步演练和命令输出是 0.3.0 及更早版本的快照，Skill 正文以 [skills/](../../skills/) 为准。
 >
-> 用 Markdown 写规格，把变更合回当前规则。通过 CLI 和八个 Skill 接入 Claude Code、Codex 或 Qoder，用系统化调试和测试驱动开发验证行为。
+> 用 Markdown 写规格，把变更合回当前规则。通过 CLI 和九个 Skill 接入 Claude Code、Codex 或 Qoder，用系统化调试和测试驱动开发验证行为。
 
 **目录**
 
 - [设计概览](#设计概览)
 - [每一步由谁执行](#每一步由谁执行)
-- [实现与源码](#实现手册--7-个命令8-个-skill5-份英文模板)
-- [8 个 Skill 全文](#8-个英文-skill-全文)
+- [实现与源码](#实现手册--8-个命令9-个-skill5-份英文模板)
+- [9 个 Skill 与参考来源](#9-个英文-skill-与参考来源)
 - [命令](#日常命令)
 - [验证与审查](#实现后--sdd-verify-验证规格与代码审查)
 - [影响分析](#影响分析--sdd-impact)
@@ -919,9 +919,9 @@ Metrics: Zero incorrect page requests in the fixture tests.
 > 没有自动检查入口时，`task.md` 中要有实际执行过的验证及结果。工具检查记录和任务状态，具体业务行为仍由测试或开发者复核。
 
 
-### 实现手册 · 7 个命令，8 个 Skill，5 份英文模板
+### 实现手册 · 8 个命令，9 个 Skill，5 份英文模板
 
-源码位于 [light-sdd/](../../README.md)，使用 Node.js 22+。命令负责状态与文件，Skill 指导当前编码助手写正文、查根因、改代码和跑测试。终端需要在已有提交的 Git 仓库根目录运行验证和影响分析。六个工作流 Skill 对应六个命令，sdd-status 只用 CLI。sdd-debug 与 sdd-tdd 是内部能力，不增加用户命令。
+源码位于 [light-sdd/](../../README.md)，使用 Node.js 22+。命令负责状态与文件，Skill 指导当前编码助手写正文、查根因、改代码和跑测试。终端需要在已有提交的 Git 仓库根目录运行验证和影响分析。七个命令有同名工作流 Skill，`sdd-status` 只用 CLI，`sdd-explore` 只做对话、不写文件。
 
 在目标项目根目录配置 · PowerShell：
 
@@ -952,15 +952,16 @@ sdd-sync        # 内含 sdd-impact，合并并归档
 
 个人版取消原先的集中式流程 Skill。借鉴 [openspec-continue-change](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-continue-change/SKILL.md)，用一个继续入口配合依赖与模板生成下一份文档。验证、影响分析和归档分别维护，查询状态不需要专门的 Skill。
 
-> **7 个命令**　`sdd-new`、`sdd-fix`、`sdd-continue`、`sdd-verify`、`sdd-impact`、`sdd-sync` 都有同名工作流 Skill。`sdd-status` 直接查询 CLI。
+> **8 个命令**　`sdd-new`、`sdd-fix`、`sdd-continue`、`sdd-apply`、`sdd-verify`、`sdd-impact`、`sdd-sync` 都有同名工作流 Skill。`sdd-status` 直接查询 CLI。
 >
-> **2 个内部 Skill**　修复流程按需读取 `sdd-debug`，确认任务后读取 `sdd-tdd`。用户无需另发命令。
+> **1 个对话 Skill**　`sdd-explore` 没有对应命令，只做需求澄清，不写任何文件；`sdd-new` 在建稿前加载它。`sdd-debug` 与 `sdd-tdd` 已并入 `sdd-fix`、`sdd-continue` 和 `sdd-apply/references/tdd.md`，不再作为 Skill 发布。
 
 
 #### 每一步由谁执行
 
 | 步骤 | 入口 | 个人版的处理和产物 | 参考实现 |
 | --- | --- | --- | --- |
+| 00　澄清 | `sdd-explore`（无命令） | 需求还有实质歧义时先与用户澄清：一次一个聚焦问题，先查后问，决策只留在对话里，不写文件。 | [openspec-explore](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-explore/SKILL.md) |
 | 01　新建 | `sdd-new` / `sdd-fix` | Feature 创建 requirements.md 并写增量。Bug 一次创建 bugfix.md、design.md 和 task.md，按系统化调试调查复现、对照和单变量实验。 | [my-create-prd](https://github.com/shanggqm/my-ai-infra/blob/c5fd4a21dd66a75e1b4d655420f76bf7cb7c7737/assets/skills/my-create-prd/SKILL.md) |
 | 02　审设计与任务 | `sdd-continue`（仅功能） | 人确认 requirements.md，一次生成 design.md 与 task.md。助手补全设计正文，Bug 验证根因，把每条行为对应到失败断言、最小改动和回归。 | [writing-plans](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md) |
 | 03　开工 | `sdd-apply` | 校验三份文档完整性，一并登记审批并授权助手开始 TDD。 | [OpenSpec 依赖判定](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/artifact-graph/graph.ts) |
@@ -1047,156 +1048,21 @@ Bug Fix    红灯 2/3 → 绿灯 3/3
 > 业务重放在临时目录替换前后版本，断言失败用例的名称与页码差异 `4 !== 1`。实际开发时助手先跑失败测试，再改实现，复跑同一个用例并回归。CLI 校验记录完整性，单靠 Markdown 不能证明真实执行顺序。[查看重放脚本](../../examples/refund/replay.mjs)
 
 
-### 8 个英文 Skill 全文
+### 9 个英文 Skill 与参考来源
 
-按工作流命名入口，按需要加载调试和 TDD。单独的状态查询无需 Skill。点击标题查看英文内容和参考源码。影响分析沿用 project-impact-analysis 的基线核对和调用链追踪思路，报告按六部分组织。
+正文以 `skills/<name>/SKILL.md` 为准，此处只记参考来源与 0.5.0 补入的重点。`sdd-debug` 与 `sdd-tdd` 已并入下列 Skill，不再单独发布；`sdd-explore` 没有对应命令，只做需求澄清，不写任何文件。
 
-> **sdd-new · 新建需求　·　参考 [OpenSpec New](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-new-change/SKILL.md)**
-
-> Skill · [light-sdd/skills/sdd-new/SKILL.md](../../skills/sdd-new/SKILL.md)
-
-```markdown
----
-name: sdd-new
-description: Start a personal SDD feature when the user requests sdd-new. Create only the requirements draft.
----
-
-Work at the project root. Run sdd-new <slug> once, deriving a short lowercase slug if needed. Read the existing domain spec and the generated requirements.md. State the goal, exclusions and observable examples. Use ADDED for new IDs, MODIFIED with the entire replacement rule, or REMOVED with a Reason: line. Keep existing IDs stable.
-Edit only the current draft. Run sdd-status and show the file, assumptions and acceptance conditions. Stop for review. A revision request updates this draft only. Never approve it yourself.
-```
-
-
-> **sdd-fix · 新建缺陷　·　参考 [Kiro Bugfix Specs](https://kiro.dev/docs/specs/bugfix-specs/)**
-
-> Skill · [light-sdd/skills/sdd-fix/SKILL.md](../../skills/sdd-fix/SKILL.md)
-
-```markdown
----
-name: sdd-fix
-description: Start a personal SDD defect when the user requests sdd-fix. Prepare the problem statement before design.
----
-
-Run sdd-fix <slug> at the project root. Read the generated bugfix.md and related domain rules. Load the investigation stage in ../sdd-debug/SKILL.md. Separate actual, expected and preserved behavior. Add a delta only for an intentional rule change.
-Run sdd-status, present evidence and unresolved questions, then stop for review. Do not write design, tests or product code yet.
-```
-
-
-> **sdd-continue · 逐份推进与重审　·　参考 [OpenSpec Continue](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-continue-change/SKILL.md)**
-
-> Skill · [light-sdd/skills/sdd-continue/SKILL.md](../../skills/sdd-continue/SKILL.md)
-
-```markdown
----
-name: sdd-continue
-description: Advance exactly one reviewed personal SDD draft on sdd-continue or explicit approval. Handle edits and interrupted handoffs.
----
-
-For edits, update only the requested document, preserve user changes, run sdd-status and present the revision. Do not approve a revision in the same turn.
-On explicit user approval of the displayed draft, invoke sdd-continue exactly once. Do not refresh the displayed hash immediately before approving. A mismatch or validation failure stops the handoff. Report it and wait for review.
-Read the approved dependencies and follow the returned stage:
-- For design.md, use the six generated sections. For a bug, first follow the validation stage in ../sdd-debug/SKILL.md. Keep decisions tied to rules and preservation cases.
-- For task.md, map each behavior to a failing test, a minimal change and regressions. Leave evidence for execution. Preserve valid work when revising.
-- On TDD handoff, read ../sdd-tdd/SKILL.md and implement within the approved scope.
-After editing a draft, run sdd-status and show its contents and review points. Warn that approving tasks starts implementation. Stop. Do not auto-approve, verify or archive.
-```
-
-
-> **sdd-debug · 早期调查与根因验证指引　·　当前指引分别位于 [sdd-fix](../../skills/sdd-fix/SKILL.md) 和 [sdd-continue](../../skills/sdd-continue/SKILL.md)，参考 [Superpowers systematic-debugging](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md)**
-
-> 早期 Skill 内容：
-
-```markdown
----
-name: sdd-debug
-description: Investigate a personal SDD bug or verify its cause when invoked by sdd-fix or sdd-continue.
----
-
-Respect the current phase. During bugfix.md, reproduce via existing entry points, capture sanitized errors, frequency, recent changes and the earliest difference from a working path. Write one falsifiable hypothesis and a minimal test. If reproduction is unreliable, document missing evidence.
-During design.md, change one variable in an isolated experiment, observe the result and trace the relevant call path. If disproved, record the counterexample and investigate another hypothesis. Reopen the problem draft if its scope changed. Explain the confirmed cause before proposing a fix. Preserve the original input, entry point and expected result for regression. Leave product edits and formal tests to the approved TDD stage.
-```
-
-
-> **sdd-tdd · 早期测试驱动实现指引　·　当前指引位于 [sdd-apply 的参考文件](../../skills/sdd-apply/references/tdd.md)，参考 [Superpowers TDD](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md)**
-
-> 早期 Skill 内容：
-
-```markdown
----
-name: sdd-tdd
-description: Implement approved personal SDD tasks using red, green, refactor and regression checks. Invoked after the task approval handoff.
----
-
-Check sdd-status for an authorized TDD stage. Read the three approved documents. Stop and request re-review if scope changes.
-1. For one behavior, write the smallest failing test through the real entry point. For bugs use the recorded reproducer. Run it and confirm the expected assertion fails. A setup error or an already passing test is not red.
-2. Make the smallest implementation change. Rerun the same test without weakening assertions. Investigate unexpected failures.
-3. Refactor only while green. Rerun affected tests and preserved behavior. Repeat for remaining behaviors.
-4. Check off actual progress. Record Command, Red, Green and Regression under Evidence in task.md, including rule IDs and actual results. Report blockers honestly. Leave Coverage, Code review and Verdict for sdd-verify. Never sync from this stage.
-```
-
-
-> **sdd-verify · 核对规格与代码审查　·　参考 [OpenSpec Verify](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-verify-change/SKILL.md)**
-
-> Skill · [light-sdd/skills/sdd-verify/SKILL.md](../../skills/sdd-verify/SKILL.md)
-
-```markdown
----
-name: sdd-verify
-description: Review personal SDD implementation against the approved spec and inspect the actual diff when the user asks for sdd-verify.
----
-
-Read sdd-status, the approved documents, current domain spec and actual changes from the recorded baseline including untracked files. Use the baseline shown by sdd-status. Review every affected rule and preserved behavior against code and assertions. Rerun relevant tests. Do not infer success from checked boxes.
-Review the diff for correctness, missing cases, data loss, compatibility, authorization, errors and maintainability. Record severity, file and line, consequence, and a concrete fix for each finding. If none, name reviewed paths, evidence and residual risks. Report any scope gaps.
-Write Coverage, Code review and Verdict in task.md under Evidence. Use BLOCKED for unresolved blockers, unverified requirements or failing tests. Use PASS only after all gates hold. Run sdd-verify and relay its actual result. A changed diff needs a fresh review. Never silently fix findings, merge or archive.
-```
-
-
-> **sdd-impact · 独立或同步时执行影响分析　·　参考 [个人版消费方校验](../../src/impact.mjs)**
-
-> Skill · [light-sdd/skills/sdd-impact/SKILL.md](../../skills/sdd-impact/SKILL.md)
-
-```markdown
----
-name: sdd-impact
-description: Produce an independent or pre-sync Git impact report with file-level coverage, downstream consumers and rollout risks.
----
-
-Run sdd-impact at the repository root. Without an active change it writes sdd/impact.md. Use sdd-impact --standalone to force that mode. For a branch comparison use sdd-impact <merge-base-commit> in standalone mode. Read the printed scope, Git diff --stat with the same exclusions and rename settings, staged and unstaged changes, and untracked files. Check whether unrelated work is present and flag it. Do not change the index.
-Fill the generated impact.md. Keep the snapshot, branch, baseline and all file rows. Verify every path and add a module, behavior change and compatibility judgment. Inspect the actual diff for API contracts, table schemas, message formats and configuration keys. For each changed item add a yes row per consumer, naming the contract, concrete reader or caller, source evidence and coordinated upgrade decision. Trace shared methods to HTTP/RPC clients, MQ handlers, UI actions, jobs and external readers. For unchanged surfaces give evidence and use N/A in inapplicable cells. Never guess missing external consumers. Mark unknowns and stop sync pending confirmation.
-Complete all five dimensions and the rollback, regression and rollout sections. Include test data, expected outcomes and integration owners. High risk requires fallback, triggers and monitored thresholds. Separate observed facts from planned tests. Re-run sdd-impact to validate. If scope changed, reconcile the refreshed draft with the saved previous copy. Do not archive.
-```
-
-
-> **sdd-sync · 同步规则并归档　·　参考 [OpenSpec Sync](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-sync-specs/SKILL.md)**
-
-> Skill · [light-sdd/skills/sdd-sync/SKILL.md](../../skills/sdd-sync/SKILL.md)
-
-```markdown
----
-name: sdd-sync
-description: Synchronize approved personal SDD rules and archive a verified change on an explicit sdd-sync request.
----
-
-Check sdd-status for the intended change and successful verification. If stale or missing, stop for sdd-verify. Load ../sdd-impact/SKILL.md and run its complete analysis by default. Reuse a current report after checking its evidence. Do not skip consumer tracing. Stop for unresolved risks, missing consumers or an incomplete report.
-Run sdd-sync once for the authorized change. It rechecks verification and impact against the current diff before merging rules and archiving. Report conflicts without overwriting user edits. Show the archive path and rule changes. Never commit or publish automatically.
-```
-
-
-
-### 怎样扩展而不增加日常命令
-
-1. **换模板。**将[默认设计模板](../../templates/design.md)复制到业务项目的 `sdd/templates/design.md`，增加「数据迁移」等章节。CLI 优先读项目模板，已有变更不会被重写。新增必填校验要同步改 workflow.mjs。
-2. **换测试栈。**在可信项目添加 `sdd/check.mjs`，按项目选择测试、构建或静态检查。非零退出阻止同步。不会把文档中的测试命令当作脚本自动运行。
-3. **换宿主。**参考 [my-ai-infra 工具适配表](https://github.com/shanggqm/my-ai-infra/blob/c5fd4a21dd66a75e1b4d655420f76bf7cb7c7737/src/tool-adapters.mjs)，在[安装器](../../install-skills.mjs)增加宿主与目录映射。现有映射为 Codex → .agents/skills、Claude → .claude/skills、Qoder → .qoder/skills。不同宿主仍要验证加载和触发方式。
-4. **加阶段。**例如在设计和任务之间加 review。增加 review.md 模板，在 workflow 中让 review 依赖 design、task 依赖 review。同步修改 sdd-continue、必填校验和测试。现版本约定首节点含增量、末节点为任务，适合线性流程。并行审批、跨领域合并需扩展引擎。
-
-可选的 sdd/check.mjs · Node.js 项目示例：
-
-```js
-import { spawnSync } from 'node:child_process';
-const result = spawnSync(process.execPath, ['--test'], { stdio: 'inherit' });
-process.exitCode = result.status ?? 1;
-```
-
+| Skill | 参考来源 | 0.5.0 补入的重点 |
+| --- | --- | --- |
+| `sdd-explore` | [openspec-explore](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-explore/SKILL.md)、[Superpowers brainstorming](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/brainstorming/SKILL.md) | 姿态而非流程；一次一个聚焦问题并说明它解锁哪个决策；先查后问；决策只留在对话里；回答问题不等于授权写文件，但明确的建稿请求本身已授权，不再加一道确认 |
+| `sdd-new` | [openspec-new-change](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-new-change/SKILL.md)、[openspec-propose](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-propose/SKILL.md) | 建稿前先加载 `sdd-explore`；实质歧义门槛（范围、对外可观察行为、兼容性、验收标准）；小细节自行假设并写进草稿；假设与未决问题随草稿展示；`Domain:`、规则 ID 格式、增量段必须收尾、REMOVED 需 `Reason:` 等必填约束 |
+| `sdd-fix` | [Kiro Bugfix Specs](https://kiro.dev/docs/specs/bugfix-specs/)、[Superpowers systematic-debugging](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/systematic-debugging/SKILL.md) | Iron Law、完整读栈与近期变更分类、组件边界埋点、反向追踪、三次规则、无根因分支、Red Flags，细则在 `references/debugging.md`；三份稿件的必填章节与 `Related rules:` |
+| `sdd-continue` | [openspec-continue-change](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-continue-change/SKILL.md)、[Superpowers writing-plans](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md) | 依赖从磁盘重读、约束不入文；修复路径没有确认关卡，只补缺失稿件；任务粒度与步骤粒度、Files 与 Interfaces、全局约束与审查重点、禁 TBD 与禁抄本、五项自查，细则在 `references/planning.md` |
+| `sdd-apply` | [OpenSpec 依赖判定](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/artifact-graph/graph.ts)、[Superpowers TDD](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md) | 暂停条件、复选框锚点校验、完全实现才勾选、范围不可侵蚀；TDD Iron Law、Verify RED 与 Verify GREEN、好测试标准、八项清单、例外须问人，细则在 `references/tdd.md` |
+| `sdd-verify` | [openspec-verify-change](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-verify-change/SKILL.md)、[my-review-code](https://github.com/shanggqm/my-ai-infra/blob/c5fd4a21dd66a75e1b4d655420f76bf7cb7c7737/assets/skills/my-review-code/SKILL.md)、[Superpowers verification-before-completion](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md) | 验证是硬门槛而非建议；基线与 CLI 同口径的差异命令、契约先于代码、失败推演、P0/P1/P2 与 file:line、证据分级、跳过的检查不算通过、REMOVED 反向校验；`Verdict` 只能是 PASS 或 BLOCKED，四选一结论留在对话，细则在 `references/review.md` |
+| `sdd-impact` | [个人版扫描与校验](../../src/impact.mjs)、`project-impact-analysis` | 基线与三类差异命令、沿调用链追踪、风险聚焦、归因四分、证据分级；报告各列的取值约束与占位符即 DRAFT，细则在 `references/evidence.md` |
+| `sdd-sync` | [openspec-sync-specs](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-sync-specs/SKILL.md)、[OpenSpec 规则合并](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/specs-apply.ts)、[openspec-archive-change](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/skills/openspec-archive-change/SKILL.md) | 合并与归档由命令一次完成，助手不手改规格；合并语义与冲突类型如实转述、不绕过、不重试；归档后读回规格与归档目录再汇报，细则在 `references/merge.md` |
+| `sdd-status` | [当前变更状态](../../src/cli.mjs) | 证据新鲜度、多候选先澄清、输出补缺口与未核验项、只给指引绝不执行 |
 
 ### 四个工具分别贡献了什么
 

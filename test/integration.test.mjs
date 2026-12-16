@@ -160,7 +160,7 @@ test('host installation exposes only public skills with bundled TDD instructions
   for (const [host, dir] of [['codex', '.agents'], ['claude', '.claude'], ['qoder', '.qoder']]) {
     node([installer, host]);
     assert.deepEqual(fs.readdirSync(path(dir + '/skills')).sort(), [
-      'sdd-apply', 'sdd-continue', 'sdd-fix', 'sdd-impact', 'sdd-new', 'sdd-status', 'sdd-sync', 'sdd-verify'
+      'sdd-apply', 'sdd-continue', 'sdd-explore', 'sdd-fix', 'sdd-impact', 'sdd-new', 'sdd-status', 'sdd-sync', 'sdd-verify'
     ]);
     assert.match(read(dir + '/skills/sdd-apply/references/tdd.md'), /failing test/);
     const dest = dir + '/skills/sdd-verify/SKILL.md';

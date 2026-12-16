@@ -1,19 +1,48 @@
 ---
 name: sdd-fix
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 description: Start a personal SDD defect when the user requests sdd-fix. Investigate the root cause and write bugfix.md, design.md and task.md in one pass.
 ---
 
 Confirm the intended project root and run `sdd-fix <slug> --project <root>` once. The CLI creates bugfix.md, design.md and task.md with their review state. Use the paths it returns under `<root>/sdd/changes/<slug>/`. If the command is unavailable, fails, or returns a different path, report the blocker and stop.
-Investigate before proposing any fix:
-1. Root cause. Read the whole error, reproduce through the existing entry point with a minimal case, and check recent changes. On multi-component paths, record what enters and leaves each boundary to locate where it breaks.
-2. Pattern. Find a working path with the same inputs, read it completely, and list every difference.
-3. Hypothesis. State one falsifiable cause and test it by changing a single variable in isolation. Record the observation. A failed hypothesis needs a new one, not another fix.
-4. Fix plan. Repair the root cause, not the symptom. One change at a time, no bundled refactoring.
+
+## Iron law
+
+No fixes without root cause investigation first. If you have not completed phase 1, you cannot propose a fix. Symptom fixes are failure.
+
+Investigate before proposing any fix. `references/debugging.md` carries the full checklists, the red flags and the three-strike rule.
+
+1. **Root cause.** Read the whole error, including the complete stack trace with its line numbers, file paths and error codes. Reproduce through the existing entry point with a minimal case; if it is not reproducible, gather more data instead of guessing. Check recent changes: the Git diff, recent commits, new dependencies, configuration and environment. On multi-component paths, record what enters and leaves each boundary and verify that environment and configuration propagate, then run once to see where it breaks. Trace a bad value back to where it originates and fix at the source, not where the error appears.
+2. **Pattern.** Find a working path with the same inputs and read it completely, not a skim. List every difference, however small, and do not assume that one cannot matter. Check the settings, the configuration, the environment and the assumptions it makes.
+3. **Hypothesis.** State one falsifiable cause as "I think X is the root cause because Y" and write it down. Test it with the smallest possible change, one variable at a time, and record the observation. A failed hypothesis needs a new one, not another fix on top. If you do not understand something, say so.
+4. **Fix plan.** Repair the root cause, not the symptom. A failing test must exist before the fix. One change at a time, no "while I'm here" improvements and no bundled refactoring. After three failed fixes, stop and question the architecture with the user instead of attempting a fourth.
+
+If no root cause can be found, document what you investigated and propose handling plus monitoring, but treat "no root cause" as incomplete investigation until the evidence says otherwise.
+
+## Write the three drafts
+
 Then write all three drafts in this turn:
-- bugfix.md: reproduction, actual, expected and preserved behavior, related rules, and the investigation evidence (control, evidence, recent changes, hypothesis). If reproduction is unreliable, record the missing evidence.
-- design.md: the confirmed cause under Root Cause Validation, then the smallest fix and its unit testing strategy.
-- task.md: each behavior mapped to a failing test, the minimal change and the regression run. Leave the Evidence fields empty; execution fills them.
+
+- **bugfix.md**: reproduction, actual, expected and preserved behavior, related rules, and the investigation evidence (control, evidence, recent changes, hypothesis). If reproduction is unreliable, record the conditions you tried and the missing evidence.
+- **design.md**: the confirmed cause under Root Cause Validation, then the smallest fix and its unit testing strategy.
+- **task.md**: each behavior mapped to a failing test, the minimal change and the regression run. Leave the Evidence fields empty; execution fills them.
+
 Add a delta to bugfix.md only for an intentional rule change.
-Run `sdd-status --project <root>`, present the three drafts, the evidence and unresolved questions, then stop. A revision request updates only the requested draft. Never approve, apply or implement.
+
+## Draft validity
+
+`sdd-apply` checks all three drafts and rejects any that fails these:
+
+- **bugfix.md** keeps its `# ` title, the `Domain:` line and a `Related rules:` line holding rule IDs or `None`. Its four sections are Reproduction and Actual Behavior, Expected Behavior, Preserved Behavior and Investigation Evidence.
+- **design.md** keeps all seven sections: Root Cause Validation, Architecture, Data Flow, Interfaces, Data Models, Error Handling and Unit Testing Strategy.
+- **task.md** keeps `## Tasks` first and `## Evidence` last, with at least one checkbox and checkboxes only under Tasks. Keep the seven Evidence field lines; execution and review fill their values.
+- No `{{...}}` placeholders, and no `TBD`, `unknown`, `none`, `n/a`, `-` or `待确认` as a value: the CLI reads them as unfinished.
+
+## Present and stop
+
+Run `sdd-status --project <root>`, present the three drafts, the evidence and the unresolved questions, then stop.
+
+- A revision request updates only the requested draft.
+- A fix has no confirmation gate. After the user reviews the three drafts, the next step is `sdd-apply`, which validates all three and approves them together. `sdd-continue` on a fix approves nothing; it only creates a draft that is missing.
+- Never approve, apply or implement from this skill.
