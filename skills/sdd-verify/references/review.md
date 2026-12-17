@@ -41,6 +41,12 @@ Each of these means stop and verify:
 
 Violating the letter of these rules is violating the spirit of them.
 
+## Recheck candidate findings
+
+- **Correctness.** Start from the expected behavior and the relevant changed line. Check the caller and assertions that cover the scenario. Compare against the recorded baseline to establish what the change did to that behavior. For a project rule violation, cite the applicable instruction and explain the concrete deviation.
+- **Security.** Identify the caller or role, protected operation or data, and relevant trust boundary. Follow the affected path and inspect existing controls, including validation, permission checks and configuration defaults. Record the affected security property, the conditions under which it fails and the consequence. Base findings on source evidence and existing defensive checks. Refer to secrets by name or location and redact their values.
+- **Evidence.** Remove duplicates and candidates disproved by the code or project context. Keep material uncertainties in the unverified items, with the missing check and its effect on readiness. A static trace can support a confirmed finding when it establishes the full path. Label evidence as executed only when the cited check ran.
+
 ## Review output shape
 
 - Overall conclusion: recommend merge, conditional, re-review after changes, or insufficient evidence.
@@ -48,3 +54,8 @@ Violating the letter of these rules is violating the spirit of them.
 - Key findings by severity, each with file and line, trigger, mechanism, impact, attribution, evidence status, blocking or not, minimal fix and re-verification.
 - Items still to be verified, listed separately from confirmed defects.
 - Residual risks.
+
+## Sources
+
+- [Claude Code local code review](https://code.claude.com/docs/en/code-review-local) and the [official Code Review plugin](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/code-review/README.md) informed the diff-focused correctness review, use of project instructions and history, and rechecking of candidates.
+- [Claude Code `/security-review`](https://code.claude.com/docs/en/commands#before-you-ship) and the [official security review workflow](https://github.com/anthropics/claude-code-security-review#how-it-works) informed the change-scoped security review and false-positive checks.

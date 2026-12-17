@@ -5,7 +5,7 @@ metadata:
 description: Review personal SDD implementation against the approved spec and inspect the actual diff when the user asks for sdd-verify.
 ---
 
-Verification is a gate, not advice: `sdd-sync` refuses to run unless the recorded verification still matches the current diff, the documents and the project check script. Never implement tasks, merge or archive during verification. `references/review.md` carries the gate function, the failure table and the red flags.
+Verification is a gate, not advice: `sdd-sync` refuses to run unless the recorded verification still matches the current diff, the documents and the project check script. Never implement tasks, merge or archive during verification. See [review guidance](references/review.md) for the gate function, finding checks and output shape.
 
 ## Fix the scope and the baseline
 
@@ -26,18 +26,26 @@ Independently restate the business goal, the in-scope acceptance conditions, the
 
 Review every affected rule and preserved behavior against code and assertions. Rerun the relevant tests. Do not infer success from checked boxes or from the task list alone.
 
-Review the diff for correctness, missing cases, data loss, compatibility, authorization, errors and maintainability.
+Use the recorded baseline and the same review scope for both correctness and security.
 
+### Correctness
+
+- Review the diff for incorrect behavior, missing cases, data loss, compatibility, error handling and maintainability. Check applicable project instructions and cite the specific rule when reporting a violation.
 - Construct counterexamples: boundary values, exceptions, concurrency and state races, retries and idempotency, partial failure and recovery.
-- Check permissions and tenancy, data lifecycle, migration compatibility and performance at scale where the change touches them.
-- Unmodified callers, configuration, data migrations and old clients can still be affected.
-- Generic checklists are leads. Do not expand the scope mechanically.
+- Follow affected callers, configuration, migrations and older clients where their behavior may change. Check performance at scale where relevant. Use the baseline and, when helpful, Git history to determine whether the diff introduced or amplified an issue.
+
+### Security
+
+- Identify whether the diff changes a security-sensitive path or control. Review affected trust boundaries, including input handling, authentication, authorization and tenant isolation, secrets and sensitive data, and security-relevant configuration or dependencies.
+- Trace each candidate from the relevant entry point to the affected operation or data. Check the actual guards, defaults and deployment assumptions. Identify the security property at risk and the impact if the control fails.
+- Summarize the security paths reviewed under `Code review`. If no security-sensitive path changed, record what you inspected to reach that conclusion.
 
 ## Findings
 
 Record each finding with severity, file and real line, trigger condition, mechanism, impact, attribution, evidence status, whether it blocks, the minimal fix and how to re-verify.
 
-- Severity: P0 blocking, P1 important, P2 suggestion. When uncertain, prefer the lower severity.
+- Recheck each candidate against its callers, existing guards, tests and applicable project rules. Report a confirmed finding when the evidence supports the trigger, mechanism and impact. Record unresolved checks with their missing evidence and effect on readiness.
+- Severity: P0 blocking, P1 important, P2 suggestion. Base severity on impact and record confidence through the evidence status.
 - Attribution: new, amplified, historical or unknown. A historical issue blocks only when it affects this delivery.
 - No vague suggestions such as "consider reviewing".
 
