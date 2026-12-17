@@ -46,6 +46,49 @@ for (const fix of [false, true]) {
   });
 }
 
+test('apply and status expose only unfinished work in the earliest wave, through verify', t => {
+  const { cli, author, doc, sample, read, write, name } = plan(t, true);
+  author('bugfix');
+  author('design');
+  const target = ' --change ' + name;
+  const file = doc('task');
+  const tasks = [
+    '# Refund', '## Tasks',
+    '- [ ] 1.1 Define the API', '  - Writes: types.ts', '  - Depends on: -',
+    '- [ ] 2.1 Filter the list', '  - Writes: list.ts', '  - Depends on: 1.1',
+    '- [ ] 2.2 Show filters', '  - Writes: ui.ts', '  - Depends on: 1.1',
+    '- [ ] 3.1 Integrate', '  - Writes: test.ts', '  - Depends on: 2.1, 2.2',
+    '## Task Dependency Graph', '```json', '{"waves":"auto"}', '```', '## Evidence',
+  ].join('\n');
+  write(file, tasks);
+  assert.match(cli('status' + target), /执行批次：1\.1 → 2\.1 \+ 2\.2 → 3\.1/);
+  assert.match(cli('apply' + target), /当前批次 1\/3：1\.1\n/);
+  const finish = id => write(file, read(file).replace('[ ] ' + id, '[x] ' + id));
+  finish('1.1');
+  const parallel = cli('status' + target);
+  assert.match(parallel, /当前批次 2\/3：2\.1 \+ 2\.2\n/);
+  assert.doesNotMatch(parallel, /Integrate/);
+  finish('2.2');
+  const partial = read(file);
+  assert.match(cli('apply' + target), /当前批次 2\/3：2\.1\n/);
+  assert.equal(read(file), partial);
+  assert.match(cli('verify' + target, false), /还有未完成的任务/);
+  finish('3.1');
+  assert.match(cli('status' + target, false), /跨批次/);
+  assert.match(cli('apply' + target, false), /跨批次/);
+  write(file, partial);
+  finish('2.1');
+  assert.match(cli('status' + target), /当前批次 3\/3：3\.1/);
+  finish('3.1');
+  write(file, read(file) + sample('task').split('## 验证记录')[1]);
+  write('list.ts', 'export const filtered = true;');
+  assert.match(cli('verify' + target), /已验证/);
+  write(file, read(file).replace('"auto"', '[{"id":0,"tasks":["1.1"]}]'));
+  assert.match(cli('status' + target), /审批已失效：task.md/);
+  assert.match(cli('apply' + target, false), /遗漏/);
+  assert.match(cli('sync' + target, false), /未确认 task/);
+});
+
 test('continue confirms only the requirements draft and apply needs the displayed drafts', t => {
   const { cli, read, author, dir, path } = plan(t);
   cli('status other', false);
@@ -269,15 +312,34 @@ test('English templates: apply validates and approves the generated drafts', t =
   assert.doesNotMatch(stage, /Root Cause Validation/);
   assert.match(stage, /Architecture/);
   assert.doesNotMatch(stage, /^## /m);
-  const evidence = read(task).split('## Evidence\n')[1].trim();
+  const template = read(task);
+  assert.match(template, /^# Implementation Plan: .*\n\n## Overview\n/);
+  assert.match(template, /## Tasks\n\n- \[ \] 1\. .+\n  - \[ \] 1\.1 .+\n/);
+  assert.match(template, /    - _Requirements: .+_[\s\S]*## Notes\n/);
+  assert.deepEqual(template.match(/^## .+$/gm), [
+    '## Overview', '## Tasks', '## Notes', '## Task Dependency Graph', '## Evidence',
+  ]);
+  const graph = template.split('## Task Dependency Graph\n')[1].split('## Evidence\n')[0].trim();
+  const batches = JSON.parse(graph.match(/^```json\n([\s\S]+)\n```$/)[1]).waves;
+  assert.deepEqual(batches, [
+    { id: 0, tasks: ['1.1'] },
+    { id: 1, tasks: ['2.1', '2.2'] },
+    { id: 2, tasks: ['3.1'] },
+  ]);
+  const evidence = template.split('## Evidence\n')[1].trim();
   const paragraphs = evidence.split('\n\n');
   assert.equal(paragraphs.length, 7, 'each Evidence field has its own Markdown paragraph');
   const fields = paragraphs.map(paragraph => paragraph.split(':')[0]);
   assert.equal(fields[0], 'Verdict');
   assert.deepEqual(fields.sort(), ['Code review', 'Command', 'Coverage', 'Green', 'Red', 'Regression', 'Verdict']);
   fill('design');
-  fill('task');
-  assert.match(cli('apply'), /TDD 实现/);
+  assert.match(fill('task'), /执行批次：1\.1 → 2\.1 \+ 2\.2 → 3\.1/);
+  assert.match(cli('apply'), /任务进度：0\/4/);
+  const firstDone = read(task).replace('[ ] 1.', '[x] 1.').replace('[ ] 1.1', '[x] 1.1');
+  write(task, firstDone);
+  assert.match(cli('status'), /任务进度：1\/4\n当前批次 2\/3：2\.1 \+ 2\.2/);
+  write(task, firstDone.replace('[ ] 2.2', '[x] 2.2'));
+  assert.match(cli('apply'), /任务进度：2\/4\n当前批次 2\/3：2\.1\n/);
   write('orders.js', 'export const filter = true;');
   node(['--check', 'orders.js']);
   const commands = ['Command: Syntax check passed.', '', '- `node --check orders.js` from the project root, exit 0.'];
@@ -285,6 +347,10 @@ test('English templates: apply validates and approves the generated drafts', t =
     .replace('Verdict: example', 'Verdict: PASS')
     .replace('Command: example', commands.join('\n')));
   assert.match(cli('verify'), /已验证/);
+  const finished = read(task);
+  write(task, finished.replace('"2.1", "2.2"', '"2.2", "2.1"'));
+  assert.match(cli('status'), /审批已失效：task.md[\s\S]*修改章节 · Task Dependency Graph/);
+  assert.match(cli('apply'), /TDD 完成/);
   write(task, read(task).replace('Write a failing test', 'Cover another requirement'));
   assert.match(cli('status'), /当前阶段：审任务/);
   assert.match(cli('sync', false), /未确认 task/);

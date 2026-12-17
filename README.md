@@ -60,7 +60,7 @@ sdd uninstall
 | `sdd-new refund-filter` | 澄清需求后只创建 [requirements.md](templates/requirements.md) 首稿，并展示假设、验收条件和未决问题。 |
 | `sdd-fix refund-page-reset` | 一次创建 [bugfix.md](templates/bugfix.md)、[design.md](templates/design.md) 和 [task.md](templates/task.md)。按系统化调试调查复现、模式对比、单变量假设实验，再写根因验证、修复设计和任务。 |
 | `sdd-continue` | 功能确认需求首稿，一次生成设计与任务。修复没有待确认稿，只补齐缺失稿件并展示待审内容。 |
-| `sdd-apply` | 校验稿件完整性和最近一次展示的版本，一并登记审批后授权开工。编码助手按 [TDD 指引](skills/sdd-apply/references/tdd.md) 执行红灯、绿灯、重构和回归。 |
+| `sdd-apply` | 校验稿件和已展示版本，登记审批并列出当前批次。编码助手并行处理独立任务，每项按 [TDD 指引](skills/sdd-apply/references/tdd.md) 执行红灯、绿灯、重构和回归。 |
 | `sdd-verify` | 对照规则、代码和测试做审查，填写任务证据，检查当前版本。 |
 | `sdd-sync` | 再次执行项目检查，自动检查 [impact.md](templates/impact.md)，合并规格，移入归档。 |
 
@@ -75,6 +75,63 @@ sdd uninstall
 **修订和中断**　修改已批准的范围会撤销相关审批及开工授权，保留已有文件。勾选任务和追加证据可以继续沿用原授权。若稿件生成失败，修复原因后再次继续即可补建。范围变动后先重新审阅，再运行 `sdd-apply` 重新校验并批准。
 
 **一页纸修复**　`sdd-fix <name> --quick` 只生成 `bugfix.md`，在一页里记录复现、预期、保留行为、根因、最小修复、任务和证据。仍需审阅、TDD、验证和影响检查。该流程适用于 `Low` 风险、无规格增量且四类契约均无变化的修复。超出范围时运行 `sdd-continue --standard --change <name>`，保留调查和修复说明，将任务及证据移到 `task.md`，再补齐 `design.md` 并重新审阅。
+
+## 按依赖分批实现
+
+规划助手根据设计、文件改动和前后依赖，把实际批次写在 [task.md](templates/task.md) 的 `Notes` 之后、`Evidence` 之前。审阅时可直接核对任务编号和批次。下面的退款筛选示例中，前后端共用接口契约，分别实现后再联调。
+
+````markdown
+# Implementation Plan: 退款状态筛选
+
+## Overview
+
+在退款列表按状态筛选，切换状态后回到第一页。
+
+## Tasks
+
+- [ ] 1. 定义筛选契约
+  - [ ] 1.1 定义筛选参数和默认状态
+    - 在 `shared/filter.ts` 定义状态枚举，验证缺省时返回全部状态。
+    - _Requirements: RF-001_
+
+- [ ] 2. 实现列表筛选
+  - [ ] 2.1 按状态查询退款
+    - 在 `server/list.ts` 应用状态条件，验证无匹配记录时返回空列表。
+    - _Requirements: RF-001_
+
+  - [ ] 2.2 切换筛选时重置页码
+    - 在 `web/filter.tsx` 更新筛选控件，用模拟接口验证请求参数。
+    - _Requirements: RF-002_
+
+- [ ] 3. 联调与回归
+  - [ ] 3.1 验证筛选和翻页
+    - 在 `test/filter-flow.test.ts` 验证切换状态回到第一页，普通翻页仍可用。
+    - _Requirements: RF-001, RF-002_
+
+## Notes
+
+两个实现都依赖 1.1 的接口定义，2.2 使用模拟接口，可以与 2.1 同时进行。
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1.1"] },
+    { "id": 1, "tasks": ["2.1", "2.2"] },
+    { "id": 2, "tasks": ["3.1"] }
+  ]
+}
+```
+
+## Evidence
+
+<!-- 此处省略模板中的七项验证记录 -->
+````
+
+- `sdd-status` 在审阅时预览 `1.1 → 2.1 + 2.2 → 3.1`。每个可执行任务在图里出现一次，父任务只用于分组。修改任务、备注或批次需要重新审阅。
+- `sdd-apply` 按批次顺序执行。同批任务由[主助手](skills/sdd-apply/SKILL.md)核对文件和测试环境，宿主支持时并行派发子代理。主助手统一回归，记录证据并勾选完成的子任务，子任务全部完成后勾选父任务。
+- 发生中断时再次运行 `sdd-apply`，从当前批次未完成的任务继续。旧版无依赖图的清单和默认快速修复沿用串行流程。
 
 ## 验证与影响分析
 

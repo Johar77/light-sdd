@@ -1,7 +1,7 @@
 ---
 name: sdd-fix
 metadata:
-  version: "0.5.2"
+  version: "0.5.3"
 description: Start a personal SDD defect when the user requests sdd-fix. Investigate the root cause and write bugfix.md, design.md and task.md in one pass.
 ---
 
@@ -29,6 +29,7 @@ For a standard fix, write all three drafts in this turn:
 - **bugfix.md**: reproduction, actual, expected and preserved behavior, related rules, and the investigation evidence (control, evidence, recent changes, hypothesis). If reproduction is unreliable, record the conditions you tried and the missing evidence.
 - **design.md**: the confirmed cause under Root Cause Validation, then the smallest fix and its unit testing strategy.
 - **task.md**: each behavior mapped to a failing test, the minimal change and the regression run. Leave the Evidence fields empty; execution fills them.
+  Follow [execution waves](../sdd-continue/references/planning.md#execution-waves) for standard fixes. Keep each cause, fix and regression together. Show the proposed batches at review. A one-page quick fix uses the serial checklist by default.
 
 Add a delta to bugfix.md only for an intentional rule change.
 
@@ -38,7 +39,7 @@ Add a delta to bugfix.md only for an intentional rule change.
 
 - **bugfix.md** keeps its `# ` title, the `Domain:` line and a `Related rules:` line holding rule IDs or `None`. Its four sections are Reproduction and Actual Behavior, Expected Behavior, Preserved Behavior and Investigation Evidence.
 - **design.md** keeps all seven sections: Root Cause Validation, Architecture, Data Flow, Interfaces, Data Models, Error Handling and Unit Testing Strategy.
-- **task.md** keeps `## Tasks` first and `## Evidence` last, with at least one checkbox and checkboxes only under Tasks. Preserve the template's order and a blank line between each of the seven Evidence fields. Execution and review fill their values.
+- **task.md** follows the Implementation Plan template. Group numbered tasks under Tasks and include requirement references. Place Task Dependency Graph immediately after Notes, followed by the seven Evidence fields. Fill the wave array with actual task IDs, including any checkpoint.
 - No `{{...}}` placeholders, and no `TBD`, `unknown`, `none`, `n/a`, `-` or `待确认` as a value: the CLI reads them as unfinished.
 
 ## Present and stop

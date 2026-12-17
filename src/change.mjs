@@ -208,7 +208,7 @@ export class Change {
       console.log('当前阶段：待开工\n待审阅文件：无\n下一步：sdd-apply' + this.target);
       return;
     }
-    const { items } = tasks(this.content(this.taskId));
+    const { items, waves, current } = tasks(this.content(this.taskId));
     const pending = items.filter(i => !i.done);
     const phase = verified ? '已验证' : pending.length ? 'TDD 实现' : 'TDD 完成，待验证';
     console.log('当前阶段：' + phase);
@@ -216,6 +216,13 @@ export class Change {
     console.log('基线：' + (this.state.base || 'HEAD'));
     if (!verified && this.state.verified) console.log('验证已失效：代码、文档或检查脚本已变化');
     console.log('任务进度：' + (items.length - pending.length) + '/' + items.length);
+    if (current) {
+      console.log('当前批次 ' + current.number + '/' + waves.length + '：' + current.pending.map(t => t.id).join(' + '));
+      console.log('本批待执行：\n' + current.pending.map(t => t.title).join('\n'));
+      const action = current.pending.length > 1 ? '并行执行本批任务' : '执行本批任务';
+      console.log('下一步：' + action + '，完成后运行 sdd-status' + this.target);
+      return;
+    }
     if (pending.length) console.log('剩余任务：\n' + pending.map(i => i.text.split('\n', 1)[0]).join('\n'));
     const next = verified ? 'sdd-sync' + this.target + '（检查影响范围）'
       : pending.length ? '继续执行未完成的任务' : 'sdd-verify' + this.target;
@@ -241,13 +248,25 @@ export class Change {
       return;
     }
     const previous = this.shown;
-    const entries = open.map(n => this.reviewEntry(n, read(this.path(n.id))));
+    const entries = [];
     console.log('当前阶段：审' + open.map(n => labels[n.id]).join('、').replace(/、([^、]+)$/, '与$1'));
     if (this.state.kind === 'quick') console.log('流程：快速修复');
     if (this.invalidated.length) console.log('审批已失效：' + this.invalidated.join('、'));
-    for (const { id, hash, body } of entries) {
+    for (const node of open) {
+      const text = read(this.path(node.id));
+      const entry = this.reviewEntry(node, text);
+      entries.push(entry);
+      const { id, hash, body } = entry;
       console.log('待审阅文件：' + resolve(this.path(id)) + '\n当前稿 ' + hash.slice(0, 10));
       describeReview(body, this.state.reviewed?.[id] ?? previous.find(entry => entry.id === id)?.body);
+      if (id === this.taskId) {
+        try {
+          const { waves } = tasks(text);
+          if (waves.length) console.log('  执行批次：' + waves.map(batch => batch.map(t => t.id).join(' + ')).join(' → '));
+        } catch (error) {
+          console.log('  任务清单待修订：' + error.message);
+        }
+      }
     }
     console.log('下一步：' + (open[0].confirm
       ? '审阅后输入 sdd-continue' + this.target + '，确认当前稿并生成 ' + this.nodes.slice(1).map(n => n.id + '.md').join('、')

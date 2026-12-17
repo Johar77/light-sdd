@@ -1,9 +1,49 @@
-# {{Change title}} tasks
+# Implementation Plan: {{Change title}}
+
+## Overview
+
+{{Describe the behavior to deliver, the components involved and how they fit together.}}
 
 ## Tasks
-- [ ] {{Rule ID}} Write a failing test in {{file}} asserting {{expected behavior}}.
-- [ ] Make the smallest change to {{function}} that passes the same test.
-- [ ] Refactor if needed and rerun {{regression scope}}.
+
+- [ ] 1. {{Shared contract or prerequisite}}
+  - [ ] 1.1 {{Define the shared behavior used by the following tasks}}
+    - Write a failing test in `{{test file}}` for {{expected behavior}}.
+    - Implement {{contract}} in `{{shared file}}` and rerun the test.
+    - _Requirements: {{Rule ID}}_
+
+- [ ] 2. {{Implement the dependent components}}
+  - [ ] 2.1 {{First independently testable behavior}}
+    - Reproduce {{failure}} in `{{first test file}}`.
+    - Update `{{first implementation file}}` and verify {{expected result}}.
+    - _Requirements: {{Rule IDs}}_
+
+  - [ ] 2.2 {{Second independently testable behavior}}
+    - Cover {{edge case}} in `{{second test file}}` with a failing assertion.
+    - Update `{{second implementation file}}` and verify {{expected result}}.
+    - _Requirements: {{Rule IDs}}_
+
+- [ ] 3. Final checkpoint
+  - [ ] 3.1 {{Verify the integrated behavior and preserved behavior}}
+    - Run {{integration and regression checks}} and confirm {{expected results}}.
+    - _Requirements: {{Rule IDs}}_
+
+## Notes
+
+- {{Explain the ordering constraints and which tasks can run independently.}}
+- {{Identify shared resources and the regression risks to review.}}
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1.1"] },
+    { "id": 1, "tasks": ["2.1", "2.2"] },
+    { "id": 2, "tasks": ["3.1"] }
+  ]
+}
+```
 
 ## Evidence
 

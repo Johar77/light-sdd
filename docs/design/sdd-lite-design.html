@@ -300,23 +300,70 @@ When {{unaffected scenario}}, the system shall still {{result}}.
             <p><a href="#feature-design-file">查看 Feature 设计</a>　·　<a href="#bug-design-file">查看 Bug Fix 设计</a></p></div>
         </div>
         <div class="design-code-grid format-row" id="format-task">
-          <div><figure class="source-code"><figcaption>03 · 两条流程共用 · <a href="../../templates/task.md">task.md 模板</a></figcaption><pre tabindex="0"><code># {{Change title}} tasks
+          <div><figure class="source-code"><figcaption>03 · 两条流程共用 · <a href="../../templates/task.md">task.md 模板</a></figcaption><pre tabindex="0"><code># Implementation Plan: {{Change title}}
+
+## Overview
+
+{{Describe the behavior to deliver, the components involved and how they fit together.}}
 
 ## Tasks
-- [ ] {{Rule ID}} Write a failing test in {{file}} asserting {{expected behavior}}.
-- [ ] Make the smallest change to {{function}} that passes the same test.
-- [ ] Refactor if needed and rerun {{regression scope}}.
+
+- [ ] 1. {{Shared contract or prerequisite}}
+  - [ ] 1.1 {{Define the shared behavior used by the following tasks}}
+    - Write a failing test in `{{test file}}` for {{expected behavior}}.
+    - Implement {{contract}} in `{{shared file}}` and rerun the test.
+    - _Requirements: {{Rule ID}}_
+
+- [ ] 2. {{Implement the dependent components}}
+  - [ ] 2.1 {{First independently testable behavior}}
+    - Reproduce {{failure}} in `{{first test file}}`.
+    - Update `{{first implementation file}}` and verify {{expected result}}.
+    - _Requirements: {{Rule IDs}}_
+
+  - [ ] 2.2 {{Second independently testable behavior}}
+    - Cover {{edge case}} in `{{second test file}}` with a failing assertion.
+    - Update `{{second implementation file}}` and verify {{expected result}}.
+    - _Requirements: {{Rule IDs}}_
+
+- [ ] 3. Final checkpoint
+  - [ ] 3.1 {{Verify the integrated behavior and preserved behavior}}
+    - Run {{integration and regression checks}} and confirm {{expected results}}.
+    - _Requirements: {{Rule IDs}}_
+
+## Notes
+
+- {{Explain the ordering constraints and which tasks can run independently.}}
+- {{Identify shared resources and the regression risks to review.}}
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1.1"] },
+    { "id": 1, "tasks": ["2.1", "2.2"] },
+    { "id": 2, "tasks": ["3.1"] }
+  ]
+}
+```
 
 ## Evidence
-Command: {{exact command or manual procedure}}
-Red: {{failing assertion, actual and expected values}}
-Green: {{result of the same test after the change}}
-Regression: {{preservation checks and results}}
-Coverage: {{map each rule to implementation, test and result}}
-Code review: {{reviewed paths, findings by severity, resolutions and residual risks}}
-Verdict: {{PASS or BLOCKED}}</code></pre></figure></div>
+
+Verdict: {{PASS or BLOCKED}}
+
+Red: {{brief result with the failing assertion, actual and expected values}}
+
+Green: {{brief result of rerunning the same test after the change}}
+
+Regression: {{summary of preservation checks and results}}
+
+Coverage: {{summary of rule coverage, with implementation, tests and results in bullets as needed}}
+
+Code review: {{summary of findings, with reviewed scope, severity, resolutions and residual risks in bullets as needed}}
+
+Command: {{exact command or manual procedure, or a short summary with each command listed below}}</code></pre></figure></div>
           <div><h4>先验证什么，怎样证明完成？</h4>
-            <p><strong>开工前必填</strong>　按依赖顺序列出测试、最小实现和回归任务。每个目标行为都要能找到对应测试和断言。多条独立行为可重复这组任务。此时使用 <code>- [ ]</code>，验证记录留空。</p>
+            <p><strong>开工前必填</strong>　任务组下列出可执行子任务，注明需求编号、改动文件、失败断言和回归检查。<code>Notes</code> 下方的 <code>waves</code> 按执行顺序列出子任务编号，同批可并行。每个检查点都要排进批次。</p>
             <p><strong>同步前必填</strong>　完成项改为 <code>- [x]</code>，按真实执行情况填写命令、预期原因导致的失败、同一用例通过的结果和回归结果。验证时补齐 Coverage、Code review 和 Verdict。任务内容变化要重审，勾选和追加证据可直接更新。</p>
             <p><strong>参考</strong>　<a href="https://kiro.dev/docs/specs/feature-specs/requirements-first/">Kiro 任务拆分</a>、<a href="https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/schemas/spec-driven/templates/tasks.md">OpenSpec 任务框</a>、<a href="https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md">Superpowers TDD</a>。验证记录由个人版加入，先看到预期失败，再写实现。</p>
             <p><a href="#feature-task-file">查看 Feature 任务</a>　·　<a href="#bug-task-file">查看 Bug Fix 任务</a></p></div>

@@ -1,7 +1,7 @@
 ---
 name: sdd-continue
 metadata:
-  version: "0.5.2"
+  version: "0.5.3"
 description: Confirm the reviewed requirements draft and generate design.md and task.md together on sdd-continue, or show the drafts waiting for apply.
 ---
 
@@ -32,9 +32,10 @@ Write the tasks for an engineer who has not seen this codebase or this spec. `re
 - A task is the smallest unit that carries its own test cycle and is worth a fresh reviewer's gate. Fold setup, configuration, scaffolding and documentation into the task whose deliverable needs them. Split only where a reviewer could meaningfully reject one task while approving its neighbor.
 - Each step is one action with a checkable result: write the failing test, confirm it fails, make the minimal change, confirm it passes, run the regression.
 - Each task names its files (create, modify with path and lines, test) and its interfaces (what it consumes and produces).
+- Follow [execution waves](references/planning.md#execution-waves). Derive the batches from code and design, write the explicit wave array, then show the preview and explain the order at review.
 - State the global constraints copied verbatim from the approved documents, and name the review focus: the input classes or failure modes the spec implies but no task's tests exercise.
 - Map each behavior to a failing test, a minimal change and regressions. Leave evidence for execution.
-- Keep `## Tasks` first and `## Evidence` last, with checkboxes only under Tasks. Preserve the template's order and a blank line between each of the seven Evidence fields. Leave their values for execution and review.
+- Use Overview, Tasks, Notes, Task Dependency Graph and Evidence in template order. Nest numbered tasks under their groups and include requirement references. Leave the seven Evidence fields for execution and review.
 - No "TBD", no "handle edge cases", no "add appropriate validation", no "write tests for the above", and no type or function name that no task defines.
 - Do not write function bodies. A plan longer than the code it describes has written the code instead.
 

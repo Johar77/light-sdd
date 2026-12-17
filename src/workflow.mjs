@@ -1,5 +1,6 @@
 import { field, normalize, unfinished, visible } from './markdown.mjs';
 import { parseChange } from './spec.mjs';
+import { currentWave, taskWaves } from './waves.mjs';
 
 const investigation = ['Reproduction and Actual Behavior', 'Expected Behavior', 'Preserved Behavior', 'Investigation Evidence'];
 
@@ -35,6 +36,7 @@ const titles = new Map(Object.entries({
   '根因验证': 'Root Cause Validation', '最小修复': 'Minimal Fix', '架构': 'Architecture', '数据流': 'Data Flow',
   '接口': 'Interfaces', '数据模型': 'Data Models', '错误处理': 'Error Handling',
   '单元测试策略': 'Unit Testing Strategy', '任务清单': 'Tasks', '验证记录': 'Evidence',
+  '任务依赖图': 'Task Dependency Graph',
 }));
 
 function sections(lines) {
@@ -54,32 +56,59 @@ function sections(lines) {
 
 const box = /^- \[([ xX])\] +\S/;
 const boxMark = /^- \[[ xX]\]/;
-export function tasks(text) {
+function taskSections(text) {
   const lines = visible(text);
   const parts = sections(lines);
   const list = parts.get('Tasks');
+  const graph = parts.get('Task Dependency Graph');
   const record = parts.get('Evidence');
-  if (!list || !record || list.index >= record.index || record.end !== lines.length)
-    throw Error('task.md 需要 Tasks 和末尾的 Evidence 章节');
+  if (!list || !record || list.index >= record.index)
+    throw Error('task.md 需要按顺序包含 Tasks 和 Evidence 章节');
+  if (record.end !== lines.length && (record.end !== graph?.index || graph.end !== lines.length))
+    throw Error('Evidence 后只能放末尾的 Task Dependency Graph');
+  if (graph && graph.index < list.index) throw Error('Task Dependency Graph 必须在 Tasks 之后');
   const items = [];
   for (const [index, line] of lines.entries()) {
-    const match = box.exec(line);
+    const title = graph ? line.trimStart() : line;
+    const match = box.exec(title);
+    if (graph && !match && /^\s*[-+*]\s+\[[ xX]\]/.test(line))
+      throw Error('任务格式应为 - [ ] 1. 任务组 或缩进的 - [ ] 1.1 子任务');
+    if (!graph && /^\s+- \[[ xX]\] +\d+\.\d+ +/.test(line))
+      throw Error('编号子任务需要 Task Dependency Graph');
     if (!match) continue;
     if (index <= list.index || index >= list.end) throw Error('任务只能写在 Tasks 章节');
+    const indent = line.length - title.length;
     let end = index + 1;
-    while (/^[ \t]+\S/.test(lines[end] || '')) end++;
-    items.push({ index, done: match[1] !== ' ', text: lines.slice(index, end).join('\n') });
+    while (lines[end]) {
+      const detail = lines[end].trimStart();
+      if (lines[end].length - detail.length <= indent || (graph && box.test(detail))) break;
+      end++;
+    }
+    items.push({ index, indent, done: match[1] !== ' ', text: lines.slice(index, end).join('\n').trimStart() });
   }
   if (!items.length) throw Error('任务清单至少需要一个 Markdown 复选框');
-  return { items, record: lines.slice(record.index + 1), boundary: record.index, start: list.index };
+  return {
+    items, graph, start: list.index, boundary: record.index, afterEvidence: record.end,
+    record: lines.slice(record.index + 1, record.end),
+  };
+}
+
+export function tasks(text) {
+  const { graph, ...list } = taskSections(text);
+  const waves = graph
+    ? taskWaves(list.items, normalize(text).split('\n').slice(graph.index + 1, graph.end).join('\n'))
+    : [];
+  return { ...list, items: graph ? waves.flat() : list.items, waves, current: currentWave(waves) };
 }
 
 // Only task checkmarks and the evidence body can change without another approval.
 export function scope(id, text, carriesTasks = false) {
   if (id !== 'task' && !carriesTasks) return normalize(text);
-  const { items, boundary } = tasks(text);
-  const source = normalize(text).split('\n').slice(0, boundary);
-  for (const { index } of items) source[index] = source[index].replace(boxMark, '- [ ]');
+  const { items, boundary, afterEvidence } = taskSections(text);
+  const source = normalize(text).split('\n');
+  // The trailing dependency graph belongs to the reviewed scope, even after Evidence.
+  source.splice(boundary, afterEvidence - boundary);
+  for (const { index } of items) source[index] = source[index].replace(/^(\s*)- \[[ xX]\]/, '$1- [ ]');
   return source.join('\n').trimEnd();
 }
 

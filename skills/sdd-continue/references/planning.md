@@ -4,7 +4,7 @@ Write for an engineer who has not seen this codebase or this spec. What they can
 
 ## Scope check
 
-Each plan should produce working, testable software on its own. If the approved documents cover several independent subsystems, say so and suggest separate changes instead of one plan.
+Each plan should produce working, testable software on its own. Independent parts of the same change can run together.
 
 ## File structure
 
@@ -33,9 +33,30 @@ A step is done when the implementer can write exactly one reasonable thing from 
 
 ## What a task contains
 
-- **Files**: `Create:`, `Modify: path:line-range`, `Test:`.
+- Name project-relative paths in backticks in the task details. Include the files created, changed and tested.
 - **Interfaces**: what the task consumes and what it produces. A task's implementer sees only their own task; this block is how they learn the names and types neighboring tasks use.
 - **Steps**, each with its check.
+
+## Execution waves
+
+Adapt the generated plan to the actual change. Replace the example groups and waves together. A small fix may need only one task and one wave.
+
+- Begin with `# Implementation Plan: <title>` and a brief `## Overview`. Under `## Tasks`, group related work with `- [ ] 1. <group>` and indent each `- [ ] 1.1 <behavior>` by two spaces. Use four spaces for its detail bullets. Include concrete file paths in backticks, the failing assertion, implementation and regression checks. End each behavior with `- _Requirements: RF-001, RF-002_` using the approved rule IDs.
+- Infer dependencies from the design, code, shared artifacts, affected files and test fixtures. Put prerequisites first. Keep each behavior's test cycle together. Group only independent tasks with disjoint files and safe test environments in one wave. Schedule a checkpoint after all work it checks.
+- In `## Notes`, explain ordering constraints, shared resources and review focus. Keep the seven Light SDD evidence fields together in the final `## Evidence` section.
+- Place `## Task Dependency Graph` immediately after `## Notes`, before `## Evidence`. Use a fenced JSON object. Write the actual schedule into the file. Use consecutive numeric wave IDs starting at zero and string task IDs. Include each executable task exactly once, including checkpoints. Omit group IDs when their children are scheduled.
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1.1"] },
+    { "id": 1, "tasks": ["2.1", "2.2"] },
+    { "id": 2, "tasks": ["3.1"] }
+  ]
+}
+```
+
+Here 1.1 defines a contract, 2.1 and 2.2 implement independent consumers and 3.1 verifies integration. Compare the `sdd-status` preview with the intended order before review. Preserve existing plans on resume.
 
 ## Plan-level sections
 

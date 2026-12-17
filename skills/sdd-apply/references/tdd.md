@@ -1,6 +1,6 @@
 # Implement approved Light SDD tasks
 
-Check sdd-status for an authorized TDD stage. Read the approved requirements.md or bugfix.md, design.md and task.md from disk. Stop for re-review if the scope changes.
+The coordinator checks sdd-status for an authorized TDD stage and reads the approved documents from disk. For parallel work, each worker follows this cycle for its assigned task and returns evidence to the coordinator. Stop for re-review if the scope changes.
 
 ## Iron law
 
@@ -39,23 +39,23 @@ Make the smallest implementation change that passes the same test.
 
 Verify green. This step is mandatory.
 
-- "Other tests" means the project's suite, not just your file.
+- In a wave, workers run focused checks. The coordinator runs the project suite after workers finish so one worker's red test cannot contaminate another's green check.
 - A scope statement in your task bounds the deliverable, not your verification.
 - Every failure that run shows, including one you did not cause, goes in your report by name.
 - A red test you watched scroll past and did not mention is a report falsified by omission.
 
 ## 3. Refactor
 
-Refactor only while green. Keep the tests green and do not add behavior. Rerun the affected tests and the checks for preserved behavior. Repeat for the remaining tasks.
+Refactor only while green. Keep the tests green and do not add behavior. Rerun the affected tests and the checks for preserved behavior. Return the result for the assigned task.
 
 ## 4. Record evidence
 
-Check off completed tasks. Record the actual Command, Red, Green and Regression results under Evidence, citing rule IDs where applicable. Report blockers honestly. Leave Coverage, Code review and Verdict for sdd-verify.
+Only the coordinator checks off completed tasks and records the actual Command, Red, Green and Regression results under Evidence. Preserve earlier results and identify each task and applicable rules. Report blockers honestly. Leave Coverage, Code review and Verdict for sdd-verify.
 
 - Each field appears exactly once, with a real value. `N/A`, `none`, `unknown`, `待确认`, `-` and `{{...}}` count as unfinished, and `sdd-verify` rejects them.
 - Keep Verdict first in the default template and leave a blank line between fields. Put a brief result on each field line and use bullets for additional checks or failure details.
 - Record exact commands or manual procedures once under Command, with a separate bullet per command when there are several. Include the working directory, checked version and exit status. Refer to those checks by name or a short identifier in Red, Green and Regression.
-- Keep `## Evidence` as the last section of task.md, and checkboxes only under `## Tasks`.
+- Write results only inside `## Evidence`. Keep the approved `## Task Dependency Graph` intact. Check off the group when all of its children are complete.
 
 ## Verification checklist
 

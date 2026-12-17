@@ -1,7 +1,7 @@
 
 # 个人轻量 SDD 工具设计文档
 
-> 本页保留早期设计和示例。当前版本为 0.5.2，支持按已审版本批准、查询稿件差异、刷新并复用影响报告、一页纸修复和显式指定变更。安装和命令用法见 [项目 README](../../README.md)。历史演练和命令输出保留原版本快照。Skill 正文以 [skills/](../../skills/) 为准。
+> 本页保留早期设计和示例。当前版本为 0.5.3，支持[按依赖分批实现](../../README.md#按依赖分批实现)、按已审版本批准、查询稿件差异、刷新并复用影响报告、一页纸修复和显式指定变更。安装和命令用法见 [项目 README](../../README.md)。历史演练和命令输出保留原版本快照。Skill 正文以 [skills/](../../skills/) 为准。
 >
 > 用 Markdown 写规格，把变更合回当前规则。通过 CLI 和九个 Skill 接入 Claude Code、Codex 或 Qoder，用系统化调试和测试驱动开发验证行为。
 
@@ -186,27 +186,11 @@ When {{unaffected scenario}}, the system shall still {{result}}.
 
 #### 03 · 两条流程共用 · [task.md](../../templates/task.md) 模板
 
-```markdown
-# {{Change title}} tasks
-
-## Tasks
-- [ ] {{Rule ID}} Write a failing test in {{file}} asserting {{expected behavior}}.
-- [ ] Make the smallest change to {{function}} that passes the same test.
-- [ ] Refactor if needed and rerun {{regression scope}}.
-
-## Evidence
-Command: {{exact command or manual procedure}}
-Red: {{failing assertion, actual and expected values}}
-Green: {{result of the same test after the change}}
-Regression: {{preservation checks and results}}
-Coverage: {{map each rule to implementation, test and result}}
-Code review: {{reviewed paths, findings by severity, resolutions and residual risks}}
-Verdict: {{PASS or BLOCKED}}
-```
+参考 [Kiro 的分批执行方式](https://kiro.dev/docs/specs/#running-tasks-in-parallel)，规划助手按 `Overview`、`Tasks`、`Notes`、`Task Dependency Graph`、`Evidence` 编写计划。任务组下的子任务关联需求编号，`Notes` 下方的 `waves` 数组逐批列出可执行任务编号。CLI 校验并展示批次，开工后返回当前批次的待办。详见[模板](../../templates/task.md)和[分批示例](../../README.md#按依赖分批实现)。
 
 **先验证什么，怎样证明完成？**
 
-- **开工前必填**　按依赖顺序列出测试、最小实现和回归任务。每个目标行为都要能找到对应测试和断言。多条独立行为可重复这组任务。此时使用 `- [ ]`，验证记录留空。
+- **开工前必填**　每个独立行为用一个编号复选框，列出依赖、写入文件、失败断言、最小实现和回归检查。审阅批次与任务范围，验证记录留空。
 - **同步前必填**　完成项改为 `- [x]`，按真实执行情况填写命令、预期原因导致的失败、同一用例通过的结果和回归结果。验证时补齐 Coverage、Code review 和 Verdict。任务内容变化要重审，勾选和追加证据可直接更新。
 - **参考**　[Kiro 任务拆分](https://kiro.dev/docs/specs/feature-specs/requirements-first/)、[OpenSpec 任务框](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/schemas/spec-driven/templates/tasks.md)、[Superpowers TDD](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md)。验证记录由个人版加入，先看到预期失败，再写实现。
 
@@ -965,7 +949,7 @@ sdd-sync        # 内含 sdd-impact，合并并归档
 | 01　新建 | `sdd-new` / `sdd-fix` | Feature 创建 requirements.md 并写增量。Bug 一次创建 bugfix.md、design.md 和 task.md，按系统化调试调查复现、对照和单变量实验。 | [my-create-prd](https://github.com/shanggqm/my-ai-infra/blob/c5fd4a21dd66a75e1b4d655420f76bf7cb7c7737/assets/skills/my-create-prd/SKILL.md) |
 | 02　审设计与任务 | `sdd-continue`（仅功能） | 人确认 requirements.md，一次生成 design.md 与 task.md。助手补全设计正文，Bug 验证根因，把每条行为对应到失败断言、最小改动和回归。 | [writing-plans](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/writing-plans/SKILL.md) |
 | 03　开工 | `sdd-apply` | 校验三份文档完整性，一并登记审批并授权助手开始 TDD。 | [OpenSpec 依赖判定](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/artifact-graph/graph.ts) |
-| 04　实现 | 自动执行，无需新命令 | 助手按 TDD 指引逐项执行失败测试、最小实现、重构与回归。更新任务勾选和验证证据。 | [TDD](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md) |
+| 04　实现 | 自动执行，无需新命令 | 批次间串行，同批独立任务可由宿主并行执行。每项遵循 TDD，主助手汇总回归结果，统一更新勾选与证据。 | [TDD](../../skills/sdd-apply/references/tdd.md) |
 | 05　验证与审查 | `sdd-verify` | 核对任务、规格覆盖、代码审查和结论，执行已有的 sdd/check.mjs。检查失败或期间代码和文档变化则停止。 | [完成前验证](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md) |
 | 06　影响分析 | `sdd-impact` | 在显式调用本命令或 `sdd-sync` 时按 Git 差异刷新报告。保留已有分析，标记需要复核的条目。 | [个人版扫描与校验](../../src/impact.mjs) |
 | 07　合并归档 | `sdd-sync` | 检查验证结果和影响报告，按 ID 合并增量并归档。无增量时保留原规格。 | [OpenSpec 规则合并](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/specs-apply.ts) |
