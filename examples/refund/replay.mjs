@@ -42,6 +42,7 @@ try {
     }
     write('design');
     write('task');
+    sdd('status');
     assert.match(sdd('apply'), /当前阶段：TDD 实现/);
     tests.push('test/' + module + '.test.mjs');
     for (const [folder, red] of [['before', true], ['src', false]]) {

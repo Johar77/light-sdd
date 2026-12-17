@@ -4,7 +4,7 @@ import { existsSync, readdirSync, unlinkSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { checkImpact } from '../src/impact.mjs';
-import { fixture, project } from './project.mjs';
+import { fixture, plan, project } from './project.mjs';
 
 test('standalone impact includes staged, unstaged, untracked and deleted files without touching the index', t => {
   const { path, git, cli, read, write, commit } = project(t);
@@ -44,6 +44,36 @@ test('explicit base captures committed work, active and standalone reports are i
   assert.match(cli('impact'), /1 files/);
   assert.match(read('sdd/changes/orders/impact.md'), /Change: orders/);
   assert.match(read('sdd/impact.md'), /issue or feature ID/);
+});
+
+test('only manual impact or sync refreshes the report and carries forward the prior analysis', t => {
+  const { cli, doc, read, write, prepare, fill, sample, path } = plan(t);
+  prepare();
+  write(doc('task'), sample('task'));
+  write('src/refund-list.mjs', fixture('src/refund-list.mjs'));
+  write('test/refund-list.test.mjs', fixture('test/refund-list.test.mjs'));
+  cli('impact');
+  fill();
+  const before = read(doc('impact'));
+  assert.match(cli('impact'), /检查通过/);
+  write('src/refund-list.mjs', read('src/refund-list.mjs') + '\n// follow-up\n');
+  cli('status');
+  cli('verify');
+  assert.equal(read(doc('impact')), before);
+  assert.match(cli('sync', false), /已复用原报告内容/);
+  const updated = read(doc('impact'));
+  assert.match(updated, /src\/refund-list\.mjs .*\{\{recheck for the current diff\}\}/);
+  assert.doesNotMatch(updated, /test\/refund-list\.test\.mjs .*\{\{recheck for the current diff\}\}/);
+  assert.match(updated, /Review: \{\{confirm retained/);
+  assert.equal(updated.split('## 3. Impact analysis')[1], before.split('## 3. Impact analysis')[1]);
+  assert.match(cli('impact'), /DRAFT/);
+  assert.equal(read(doc('impact')), updated);
+  write(doc('impact'), updated.replace(' {{recheck for the current diff}}', '').replace(/^Review: .*\n/m, ''));
+  assert.match(cli('sync', false), /未完成的字段：Review/);
+  write(doc('impact'), updated.replace(' {{recheck for the current diff}}', '')
+    .replace(/^Review: .*$/m, 'Review: Rechecked the caller, regression and rollback.'));
+  assert.match(cli('sync'), /已归档/);
+  assert.equal(existsSync(path(doc('impact'))), false);
 });
 
 const report = fixture('sdd/archive/2026-12-10-refund-filter/impact.md');

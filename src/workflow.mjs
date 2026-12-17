@@ -1,12 +1,17 @@
 import { field, normalize, unfinished, visible } from './markdown.mjs';
 import { parseChange } from './spec.mjs';
 
+const investigation = ['Reproduction and Actual Behavior', 'Expected Behavior', 'Preserved Behavior', 'Investigation Evidence'];
+
 export function workflow(kind) {
+  if (kind === 'quick') return [{ id: 'bugfix', requires: [], carriesTasks: true, sections: [
+    ...investigation, 'Root Cause Validation', 'Minimal Fix', 'Tasks', 'Evidence',
+  ] }];
   const first = kind === 'fix' ? 'bugfix' : 'requirements';
   const downstream = kind === 'fix' ? [] : [first];
   return [
     { id: first, requires: [], confirm: kind === 'new', sections: kind === 'fix'
-      ? ['Reproduction and Actual Behavior','Expected Behavior','Preserved Behavior','Investigation Evidence'] : [] },
+      ? investigation : [] },
     { id: 'design', requires: downstream, sections: [
       ...(kind === 'fix' ? ['Root Cause Validation'] : []),
       'Architecture','Data Flow','Interfaces','Data Models','Error Handling','Unit Testing Strategy'
@@ -27,7 +32,7 @@ export function ready(nodes, approved) {
 const titles = new Map(Object.entries({
   '复现与实际结果': 'Reproduction and Actual Behavior', '预期结果': 'Expected Behavior',
   '保留行为': 'Preserved Behavior', '调查证据': 'Investigation Evidence',
-  '根因验证': 'Root Cause Validation', '架构': 'Architecture', '数据流': 'Data Flow',
+  '根因验证': 'Root Cause Validation', '最小修复': 'Minimal Fix', '架构': 'Architecture', '数据流': 'Data Flow',
   '接口': 'Interfaces', '数据模型': 'Data Models', '错误处理': 'Error Handling',
   '单元测试策略': 'Unit Testing Strategy', '任务清单': 'Tasks', '验证记录': 'Evidence',
 }));
@@ -66,12 +71,12 @@ export function tasks(text) {
     items.push({ index, done: match[1] !== ' ', text: lines.slice(index, end).join('\n') });
   }
   if (!items.length) throw Error('任务清单至少需要一个 Markdown 复选框');
-  return { items, record: lines.slice(record.index + 1), boundary: record.index };
+  return { items, record: lines.slice(record.index + 1), boundary: record.index, start: list.index };
 }
 
 // Only task checkmarks and the evidence body can change without another approval.
-export function scope(id, text) {
-  if (id !== 'task') return normalize(text);
+export function scope(id, text, carriesTasks = false) {
+  if (id !== 'task' && !carriesTasks) return normalize(text);
   const { items, boundary } = tasks(text);
   const source = normalize(text).split('\n').slice(0, boundary);
   for (const { index } of items) source[index] = source[index].replace(boxMark, '- [ ]');
@@ -92,6 +97,7 @@ export function check(node, text) {
   if (node.id === 'requirements' || node.id === 'bugfix') {
     try {
       const { rules } = parseChange(text, node.id === 'requirements');
+      if (node.carriesTasks && rules.size) problems.push('规格变化请先用 sdd-continue --standard 转入标准流程');
       for (const { id, text: rule } of rules.values()) {
         if (draft(rule.split('\n').slice(1).join('\n'))) problems.push('规则内容未完成：' + id);
       }
@@ -109,7 +115,7 @@ export function check(node, text) {
     else if (draft(body)) problems.push('章节内容未完成：' + key);
   }
 
-  if (node.id === 'task') {
+  if (node.id === 'task' || node.carriesTasks) {
     try {
       for (const item of tasks(text).items) {
         if (draft(item.text.replace(boxMark, '').trim())) problems.push('任务内容未完成：' + item.text);
@@ -118,7 +124,7 @@ export function check(node, text) {
   }
 
   try {
-    if (/\{\{[^{}]+\}\}/.test(visible(scope(node.id, text)).join('\n'))) problems.push('存在未替换的模板占位符');
+    if (/\{\{[^{}]+\}\}/.test(visible(scope(node.id, text, node.carriesTasks)).join('\n'))) problems.push('存在未替换的模板占位符');
   } catch (error) { problems.push(error.message); }
   return [...new Set(problems)];
 }

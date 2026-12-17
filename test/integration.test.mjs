@@ -46,7 +46,7 @@ for (const fix of [false, true]) {
   });
 }
 
-test('status has no selector and continue confirms only the requirements draft', t => {
+test('continue confirms only the requirements draft and apply needs the displayed drafts', t => {
   const { cli, read, author, dir, path } = plan(t);
   cli('status other', false);
   assert.equal(read('sdd/.local/active'), 'refund-filter');
@@ -58,8 +58,91 @@ test('status has no selector and continue confirms only the requirements draft',
   assert.match(cli('apply', false), /存在未替换的模板占位符/);
   author('design');
   author('task');
+  assert.match(cli('apply', false), /稿件未展示或版本已变化：design\.md、task\.md/);
+  cli('status');
   assert.match(cli('apply'), /TDD 实现/);
   assert.match(cli('status'), /已有确认：requirements\.md、design\.md、task\.md/);
+});
+
+test('a revised draft cannot be approved until status presents its diff', t => {
+  const { cli, read, write, doc, author, name } = plan(t);
+  author('requirements');
+  cli('status');
+  write(doc('requirements'), read(doc('requirements')).replace('# ', '# Updated '));
+  assert.match(cli('continue', false), /版本已变化：requirements\.md/);
+  assert.match(cli('continue', false), /版本已变化/);
+  assert.match(cli('status'), /\+ # Updated/);
+  cli('continue');
+  author('design');
+  author('task');
+  cli('status');
+  write(doc('design'), read(doc('design')) + '\n## Extra decision\nPreserve ordering.\n');
+  assert.match(cli('apply', false), /版本已变化：design\.md/);
+  const ledger = JSON.parse(read('sdd/.local/' + name + '.json'));
+  assert.deepEqual(Object.keys(ledger.approved), ['requirements']);
+  const status = cli('status');
+  assert.match(status, /新增章节 · Extra decision\n  \+ Preserve ordering\./);
+  assert.doesNotMatch(status, /^## /m);
+  cli('status --full', false);
+  assert.match(cli('apply'), /TDD 实现/);
+});
+
+test('quick fix is one planning page and explicit targeting leaves the active change selected', t => {
+  const { cli, read, write, path } = project(t);
+  const dir = 'sdd/changes/quick-fix/';
+  cli('fix quick-fix --quick');
+  cli('new other');
+  assert.deepEqual(fs.readdirSync(path(dir)), ['bugfix.md']);
+  assert.match(cli('status --all'), /other（当前）\nquick-fix/);
+  assert.match(cli('status --change absent', false), /找不到变更/);
+  cli('impact --standalone --change quick-fix', false);
+  const draft = read(dir + 'bugfix.md').replace(/\{\{([^{}]+)\}\}/g, (_, key) =>
+    ({ domain: 'refund-list', 'rule IDs or None': 'RF-001', 'PASS or BLOCKED': 'PASS' })[key] ?? 'Verified behavior');
+  write(dir + 'bugfix.md', draft);
+  assert.match(cli('status --change quick-fix'), /快速修复/);
+  assert.match(cli('apply --change quick-fix'), /任务进度：0\/1/);
+  write(dir + 'bugfix.md', draft.replace('[ ]', '[x]'));
+  write('refund.mjs', '// fix\n');
+  assert.match(cli('verify --change quick-fix'), /sdd-sync --change quick-fix/);
+  assert.equal(fs.existsSync(path(dir + 'impact.md')), false);
+  cli('sync --change quick-fix', false);
+  const report = fixture('sdd/archive/2026-12-15-refund-page-reset/impact.md').replaceAll('\r\n', '\n');
+  const impact = report.replace(/^(Change|Branch|Baseline|Snapshot): .*$/gm, (line, key) =>
+    read(dir + 'impact.md').match(new RegExp('^' + key + ': .*$', 'm'))[0])
+    .replace(/^(\| .*? \| [^|]+ \| (?:Modified|Added) \| .*\|\n)+/m,
+      '| root | refund.mjs | Added | Fix the refund behavior | yes |\n');
+  write(dir + 'impact.md', impact.replace('Risk: Low', 'Risk: Medium'));
+  assert.match(cli('sync --change quick-fix', false), /sdd-continue --standard --change quick-fix/);
+  write(dir + 'impact.md', impact.replace('| API contract | no | Existing query shape | N/A | test/fixture.mjs fetchList | N/A |',
+    '| API contract | yes | New query shape | Refund UI | src/refund.mjs | Deploy reader first |'));
+  assert.match(cli('sync --change quick-fix', false), /四类契约均无变化/);
+  write(dir + 'impact.md', impact);
+  assert.match(cli('sync --change quick-fix'), /已归档/);
+  assert.match(cli('status'), /当前变更：other/);
+  const [archive] = fs.readdirSync(path('sdd/archive'));
+  assert.deepEqual(fs.readdirSync(path('sdd/archive/' + archive)).sort(), ['bugfix.md', 'impact.md']);
+});
+
+test('promoting a quick fix preserves investigation, tasks and evidence and clears approval', t => {
+  const { cli, read, write, path } = project(t);
+  const dir = 'sdd/changes/small/';
+  cli('fix small --quick');
+  const draft = read(dir + 'bugfix.md').replace(/\{\{([^{}]+)\}\}/g, (_, key) =>
+    ({ domain: 'refund', 'rule IDs or None': 'None' })[key] ?? 'Observed result');
+  write(dir + 'bugfix.md', draft);
+  cli('status');
+  cli('apply');
+  fs.mkdirSync(path('sdd/templates/design.md'), { recursive: true });
+  cli('continue --standard --change small', false);
+  assert.match(cli('status'), /正在转入标准修复/);
+  assert.match(cli('apply', false), /转换尚未完成/);
+  fs.rmdirSync(path('sdd/templates/design.md'));
+  assert.match(cli('continue --standard --change small'), /已转入标准修复/);
+  assert.match(read(dir + 'bugfix.md'), /## Root Cause Validation\nObserved result/);
+  assert.doesNotMatch(read(dir + 'bugfix.md'), /## Tasks/);
+  assert.match(read(dir + 'task.md'), /## Tasks\n- \[ \] Observed result[\s\S]+## Evidence/);
+  assert.match(read(dir + 'design.md'), /## Root Cause Validation/);
+  assert.match(cli('status'), /已有确认：无/);
 });
 
 test('apply reports every incomplete document problem in one run and approves nothing', t => {
@@ -129,7 +212,8 @@ test('template failure is resumable and project override takes precedence', t =>
   assert.match(cli('status'), /待生成 design\.md、task\.md/);
   fs.rmdirSync(path('sdd/templates/design.md'));
   write('sdd/templates/design.md', '# Project design\n');
-  assert.match(cli('continue'), /Project design/);
+  assert.match(cli('continue'), /审设计与任务/);
+  assert.equal(fs.readFileSync(path(doc('design')), 'utf8'), '# Project design\n');
   assert.match(cli('apply', false), /缺少章节或正文：Architecture/);
 });
 
@@ -183,7 +267,8 @@ test('English templates: apply validates and approves the generated drafts', t =
   assert.match(fill('requirements', { domain: 'orders', 'Rule ID': 'ORDER-1' }), /审首稿（需求）/);
   const stage = cli('continue');
   assert.doesNotMatch(stage, /Root Cause Validation/);
-  assert.match(stage, /## Architecture/);
+  assert.match(stage, /Architecture/);
+  assert.doesNotMatch(stage, /^## /m);
   const evidence = read(task).split('## Evidence\n')[1].trim();
   const paragraphs = evidence.split('\n\n');
   assert.equal(paragraphs.length, 7, 'each Evidence field has its own Markdown paragraph');

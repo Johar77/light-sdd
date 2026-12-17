@@ -51,8 +51,9 @@ export function locked(action) {
 }
 
 export function template(id, kind) {
-  const custom = 'sdd/templates/' + id + '.md';
-  const builtin = new URL('../templates/' + id + '.md', import.meta.url);
+  const filename = kind === 'quick' && id === 'bugfix' ? 'quick-fix' : id;
+  const custom = 'sdd/templates/' + filename + '.md';
+  const builtin = new URL('../templates/' + filename + '.md', import.meta.url);
   const text = exists(custom) ? read(custom) : normalize(readFileSync(builtin, 'utf8'));
   if (id !== 'design') return text;
   if (kind === 'fix') return text.replace('Bug fixes only. ', '');

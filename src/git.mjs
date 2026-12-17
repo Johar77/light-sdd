@@ -50,6 +50,8 @@ export function inspect(ref) {
   for (const path of paths(git('ls-files', '--others', '--exclude-standard', '-z', ...pathspec))) {
     files.push({ path, kind: 'Added' });
   }
-  const snapshot = digest(JSON.stringify([base, branch, files.map(f => [f.path, f.kind, content(f)])]));
+  const contents = files.map(f => content(f));
+  const snapshot = digest(JSON.stringify([base, branch, files.map((f, index) => [f.path, f.kind, contents[index]])]));
+  files.forEach((file, index) => { file.fingerprint = digest(JSON.stringify(contents[index])); });
   return { base, branch, files, snapshot };
 }

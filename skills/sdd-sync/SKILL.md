@@ -1,11 +1,11 @@
 ---
 name: sdd-sync
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 description: Synchronize approved personal SDD rules and archive a verified change on an explicit sdd-sync request.
 ---
 
-Check sdd-status for the intended change and successful verification. If stale or missing, stop for sdd-verify.
+Check sdd-status for the intended change and successful verification. Use the same `--change <name>` for status, analysis and sync when the user specified a target. If verification is stale or missing, stop for sdd-verify.
 
 Load `../sdd-impact/SKILL.md` and run its complete analysis by default. Reuse a current report after checking its evidence. Do not skip consumer tracing. Stop for unresolved risks, missing consumers or an incomplete report: `sdd-sync` requires a report that passes for the current snapshot.
 
@@ -14,7 +14,7 @@ Load `../sdd-impact/SKILL.md` and run its complete analysis by default. Reuse a 
 `sdd-sync` performs the merge and the archive itself, in one run. There is no window in which you edit the spec or the change folder by hand.
 
 - It rechecks the verification stamp against the current diff, documents and check script, runs `sdd/check.mjs` if the project has one, and requires a passing impact report.
-- It merges the delta from the first draft into `sdd/specs/<domain>/spec.md` and moves the change to `sdd/archive/<date>-<name>/`. `references/merge.md` carries the merge semantics and the conflicts it reports.
+- It merges any approved delta into `sdd/specs/<domain>/spec.md` and moves the change to `sdd/archive/<date>-<name>/`. A quick fix archives `bugfix.md` and `impact.md` after the impact report confirms Low risk and unchanged contracts. `references/merge.md` carries the merge semantics and conflicts.
 - It closes the change, so a second `sdd-sync` has no active change to work on. Do not plan a retry.
 
 ## Before running it

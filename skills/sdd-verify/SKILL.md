@@ -1,7 +1,7 @@
 ---
 name: sdd-verify
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 description: Review personal SDD implementation against the approved spec and inspect the actual diff when the user asks for sdd-verify.
 ---
 
@@ -10,6 +10,8 @@ Verification is a gate, not advice: `sdd-sync` refuses to run unless the recorde
 ## Fix the scope and the baseline
 
 Read sdd-status, the approved documents, the current domain spec and the actual changes from the recorded baseline, including untracked files.
+
+Carry `--change <name>` through status and verification when the user specified a target.
 
 - Use the baseline sdd-status shows as the authoritative comparison base. Confirm that commit instead of assuming main.
 - Read the same scope the CLI prints: `git diff --no-renames <baseline> -- . ':(exclude)sdd/.local' ':(exclude)sdd/changes' ':(exclude)sdd/archive' ':(exclude)sdd/impact.md'`, plus `git ls-files --others --exclude-standard` with the same exclusions for untracked files.
@@ -59,7 +61,7 @@ Record each finding with severity, file and real line, trigger condition, mechan
 
 ## Verdict
 
-Write Coverage, Code review and Verdict in task.md under Evidence.
+Write Coverage, Code review and Verdict under Evidence in `task.md`, or in `bugfix.md` for a quick fix.
 
 - Each of the seven Evidence fields appears exactly once with a real value. `N/A`, `none`, `unknown`, `待确认`, `-` and `{{...}}` count as unfinished.
 - Keep Verdict first in the default template, with a blank line between fields. Write a brief summary on the Coverage and Code review field lines. Use bullets below for individual rule results, findings and remaining risks when they need detail.

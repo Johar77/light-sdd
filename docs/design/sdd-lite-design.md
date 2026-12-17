@@ -1,7 +1,7 @@
 
 # 个人轻量 SDD 工具设计文档
 
-> 本页保留早期设计和示例。当前工作流是 0.5.1：需求不清楚时先用 `sdd-explore` 澄清，功能确认需求后一次生成设计与任务，修复一次生成三份，`sdd-apply` 校验完整性并登记审批后授权开工。安装和命令用法见 [项目 README](../../README.md)。文中的逐步演练和命令输出是 0.3.0 及更早版本的快照，Skill 正文以 [skills/](../../skills/) 为准。
+> 本页保留早期设计和示例。当前版本为 0.5.2，支持按已审版本批准、查询稿件差异、刷新并复用影响报告、一页纸修复和显式指定变更。安装和命令用法见 [项目 README](../../README.md)。历史演练和命令输出保留原版本快照。Skill 正文以 [skills/](../../skills/) 为准。
 >
 > 用 Markdown 写规格，把变更合回当前规则。通过 CLI 和九个 Skill 接入 Claude Code、Codex 或 Qoder，用系统化调试和测试驱动开发验证行为。
 
@@ -919,7 +919,7 @@ Metrics: Zero incorrect page requests in the fixture tests.
 > 没有自动检查入口时，`task.md` 中要有实际执行过的验证及结果。工具检查记录和任务状态，具体业务行为仍由测试或开发者复核。
 
 
-### 实现手册 · 8 个命令，9 个 Skill，5 份英文模板
+### 实现手册 · 8 个命令，9 个 Skill，6 份英文模板
 
 源码位于 [light-sdd/](../../README.md)，使用 Node.js 22+。命令负责状态与文件，Skill 指导当前编码助手写正文、查根因、改代码和跑测试。终端需要在已有提交的 Git 仓库根目录运行验证和影响分析。七个命令有同名工作流 Skill，`sdd-status` 只用 CLI，`sdd-explore` 只做对话、不写文件。
 
@@ -932,7 +932,7 @@ node E:/github/sdd/light-sdd/install-skills.mjs codex
 
 也可以直接用 `node E:/github/sdd/light-sdd/bin/sdd-new.mjs refund-filter`。第二行只安装项目 Skill，按宿主选择 codex、claude 或 qoder。
 
-对话示例 · 逐次发送，需求要审稿，其余由 apply 校验：
+对话示例 · 逐次发送，填完稿件后先用 `sdd-status` 展示版本并审阅：
 
 ```text
 sdd-new refund-filter，增加退款状态筛选
@@ -967,13 +967,13 @@ sdd-sync        # 内含 sdd-impact，合并并归档
 | 03　开工 | `sdd-apply` | 校验三份文档完整性，一并登记审批并授权助手开始 TDD。 | [OpenSpec 依赖判定](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/artifact-graph/graph.ts) |
 | 04　实现 | 自动执行，无需新命令 | 助手按 TDD 指引逐项执行失败测试、最小实现、重构与回归。更新任务勾选和验证证据。 | [TDD](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development/SKILL.md) |
 | 05　验证与审查 | `sdd-verify` | 核对任务、规格覆盖、代码审查和结论，执行已有的 sdd/check.mjs。检查失败或期间代码和文档变化则停止。 | [完成前验证](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md) |
-| 06　影响分析 | `sdd-impact` | 同步时自动执行，也可独立调用。逐文件对照 Git，核实四类契约的消费方和发布风险。 | [个人版扫描与校验](../../src/impact.mjs) |
+| 06　影响分析 | `sdd-impact` | 在显式调用本命令或 `sdd-sync` 时按 Git 差异刷新报告。保留已有分析，标记需要复核的条目。 | [个人版扫描与校验](../../src/impact.mjs) |
 | 07　合并归档 | `sdd-sync` | 检查验证结果和影响报告，按 ID 合并增量并归档。无增量时保留原规格。 | [OpenSpec 规则合并](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/src/core/specs-apply.ts) |
 | 随时　查进度 | `sdd-status` | 显示当前阶段、待审阅文件、已有确认与下一步。实现中再显示剩余任务。 | [当前变更状态](../../src/cli.mjs) |
 
 #### 随时查询当前进度
 
-`sdd-status` 不参与阶段推进。下方示例省略草稿正文、摘要和 Git 基线。
+`sdd-status` 显示文件路径、摘要及短差异，完整稿件从对应路径阅读。`sdd-status --all` 查看变更列表，使用 `--change <name>` 指定后续命令的目标。
 
 等待首稿确认：
 
@@ -983,6 +983,7 @@ sdd-sync        # 内含 sdd-impact，合并并归档
 当前阶段：审首稿（需求）
 待审阅文件：<root>/sdd/changes/refund-filter/requirements.md
 当前稿 2f1dabd41e
+  首次审阅 · 28 行 · Goals、ADDED
 下一步：审阅后输入 sdd-continue，确认当前稿并生成 design.md、task.md
 ```
 
@@ -1002,31 +1003,10 @@ sdd-sync        # 内含 sdd-impact，合并并归档
 
 #### 为什么不能跳过文档确认
 
-[OpenSpec 的默认依赖](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/schemas/spec-driven/schema.yaml)允许规格和设计在提案完成后同时就绪。个人版借用 `getNextArtifacts` 的前置依赖判定，改成单链，完成条件增加了已审版本匹配。[查看 workflow.mjs](../../src/workflow.mjs) · [查看 cli.mjs](../../src/cli.mjs)
+[OpenSpec 的默认依赖](https://github.com/Fission-AI/OpenSpec/blob/7413e4142d8e1639f03dd718f654b771cc2b874d/schemas/spec-driven/schema.yaml)允许规格和设计在提案完成后同时就绪。Light-SDD 的功能在需求确认后生成设计和任务，标准修复可一次生成三份文档。一页纸修复把任务和证据放在 `bugfix.md`，超出低风险范围时可用 `sdd-continue --standard` 转入标准流程。[阶段定义](../../src/workflow.mjs)
 
-实际代码 · workflow.mjs 中的节点与选择函数：
-
-```js
-export function workflow(kind) {
-  const first = kind === 'fix' ? 'bugfix' : 'requirements';
-  return [
-    { id: first, requires: [], sections: kind === 'fix'
-      ? ['Reproduction and Actual Behavior','Expected Behavior','Preserved Behavior','Investigation Evidence'] : [] },
-    { id: 'design', requires: [first], sections: [
-      ...(kind === 'fix' ? ['Root Cause Validation'] : []),
-      'Architecture','Data Flow','Interfaces','Data Models','Error Handling','Unit Testing Strategy'
-    ] },
-    { id: 'task', requires: ['design'], sections: ['Tasks', 'Evidence'] }
-  ];
-}
-
-export function ready(nodes, approved) {
-  return nodes.find(n => !approved[n.id] && n.requires.every(d => approved[d]));
-}
-```
-
-1. **展示。**每次展示当前稿时保存文件名和全文摘要。已修改的文件若直接继续，本次只展示，重新确认后才能推进。模板仍有待填项、缺规定章节或任务框时拒绝确认。验证记录区允许开工后填写。
-2. **推进。**只确认当前节点，先持久化再创建下一个模板。创建失败可重新执行继续。若下游文件已存在则保留内容，要求复核。手动提前创建 task.md 无法让状态跳过设计。
+1. **展示。**每次展示当前稿时保存审批范围的摘要。`sdd-continue` 和 `sdd-apply` 都要求当前版本与最近展示的版本匹配。文件修改后，需要重新运行 `sdd-status` 并审阅。模板缺章节、有待填项或缺任务框时拒绝批准。
+2. **推进。**`sdd-continue` 持久化需求审批后才创建后续模板，创建失败可重新执行。`sdd-apply` 一并校验并批准其余稿件，通过后才登记开工授权。
 3. **重审。**确认后的任务摘要忽略勾选状态和验证记录。更改任务描述就要重审。设计改变时从设计重新开始，需求改变时三个阶段全部重审。状态在 `sdd/.local/`，请保留该目录中的审阅记录。
 
 > **保证范围**　程序限制经由 CLI 的推进和归档。文件系统仍可手工编辑，本地命令无法区分人和助手。由人发起确认是 Skill 的交互约定。严格审计场景还需独立身份和受保护的审批记录。

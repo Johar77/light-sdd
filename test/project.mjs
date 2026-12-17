@@ -79,6 +79,7 @@ export function plan(t, fix = false) {
     }
     author('design');
     author('task');
+    cli('status');
     assert.match(cli('apply'), /TDD 实现/);
   };
   const fill = () => {

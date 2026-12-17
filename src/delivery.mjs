@@ -27,17 +27,17 @@ function projectCheck(change) {
 
 export function deliver(change, sync) {
   if (change.next) throw Error('未确认 ' + change.next.id + '.md');
-  if (!change.applied) throw Error('当前变更待开工，请先运行 sdd-apply');
+  if (!change.applied) throw Error('当前变更待开工，请先运行 sdd-apply' + change.target);
   if (!sync) {
     delete change.state.verified;
     change.save();
   }
-  evidence(change.content('task'));
+  evidence(change.content(change.taskId));
   const ref = change.state.base || 'HEAD';
   const scan = inspect(ref);
   if (!scan.files.length) throw Error('当前基线没有可验证的实现差异');
   const stamp = fingerprint(change, scan);
-  if (sync && stamp !== change.state.verified) throw Error('尚未验证或版本变化，请先运行 sdd-verify');
+  if (sync && stamp !== change.state.verified) throw Error('尚未验证或版本变化，请先运行 sdd-verify' + change.target);
 
   projectCheck(change);
   if (fingerprint(change, inspect(ref)) !== stamp)
@@ -46,11 +46,11 @@ export function deliver(change, sync) {
   if (!sync) {
     change.state.verified = stamp;
     change.save();
-    console.log('已验证 · ' + scan.files.length + ' files · 下一步：sdd-sync');
+    console.log('已验证 · ' + scan.files.length + ' files · 下一步：sdd-sync' + change.target);
     return;
   }
 
-  impact(scan, change.name, true);
+  impact(scan, change.name, { required: true, quick: change.state.kind === 'quick', target: change.target });
   const first = change.nodes[0].id;
   const delta = parseChange(change.content(first), first === 'requirements');
   const file = 'sdd/specs/' + delta.domain + '/spec.md';

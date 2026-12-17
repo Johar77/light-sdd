@@ -1,11 +1,13 @@
 ---
 name: sdd-fix
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 description: Start a personal SDD defect when the user requests sdd-fix. Investigate the root cause and write bugfix.md, design.md and task.md in one pass.
 ---
 
 Confirm the intended project root and run `sdd-fix <slug> --project <root>` once. The CLI creates bugfix.md, design.md and task.md with their review state. Use the paths it returns under `<root>/sdd/changes/<slug>/`. If the command is unavailable, fails, or returns a different path, report the blocker and stop.
+
+For an explicitly requested quick fix, pass `--quick`. Write just `bugfix.md`, including root cause validation, the minimal fix, Tasks and Evidence. Keep it to a local Low-risk fix with no spec delta or API, table, message or configuration contract changes. If the scope expands, present the reason and use `sdd-continue --standard --change <name>` when the user requests the standard workflow. The tasks and evidence move to `task.md`; complete the generated design before re-review.
 
 ## Iron law
 
@@ -22,7 +24,7 @@ If no root cause can be found, document what you investigated and propose handli
 
 ## Write the three drafts
 
-Then write all three drafts in this turn:
+For a standard fix, write all three drafts in this turn:
 
 - **bugfix.md**: reproduction, actual, expected and preserved behavior, related rules, and the investigation evidence (control, evidence, recent changes, hypothesis). If reproduction is unreliable, record the conditions you tried and the missing evidence.
 - **design.md**: the confirmed cause under Root Cause Validation, then the smallest fix and its unit testing strategy.
@@ -32,7 +34,7 @@ Add a delta to bugfix.md only for an intentional rule change.
 
 ## Draft validity
 
-`sdd-apply` checks all three drafts and rejects any that fails these:
+`sdd-apply` checks the applicable drafts:
 
 - **bugfix.md** keeps its `# ` title, the `Domain:` line and a `Related rules:` line holding rule IDs or `None`. Its four sections are Reproduction and Actual Behavior, Expected Behavior, Preserved Behavior and Investigation Evidence.
 - **design.md** keeps all seven sections: Root Cause Validation, Architecture, Data Flow, Interfaces, Data Models, Error Handling and Unit Testing Strategy.
@@ -41,8 +43,8 @@ Add a delta to bugfix.md only for an intentional rule change.
 
 ## Present and stop
 
-Run `sdd-status --project <root>`, present the three drafts, the evidence and the unresolved questions, then stop.
+Run `sdd-status --project <root> --change <name>`, present the drafts, the evidence and the unresolved questions, then stop.
 
 - A revision request updates only the requested draft.
-- A fix has no confirmation gate. After the user reviews the three drafts, the next step is `sdd-apply`, which validates all three and approves them together. `sdd-continue` on a fix approves nothing; it only creates a draft that is missing.
+- After the user reviews the displayed drafts, the next step is `sdd-apply`. To regenerate missing fix drafts, use `sdd-continue`.
 - Never approve, apply or implement from this skill.

@@ -1,7 +1,7 @@
 ---
 name: sdd-explore
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 description: Clarify a personal SDD request with the user before any draft exists, or think through an idea, a problem or a design question. Use when the user asks for sdd-explore, when sdd-new needs the request understood, or when the user wants to explore before writing a spec.
 ---
 

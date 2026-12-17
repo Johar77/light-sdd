@@ -1,7 +1,7 @@
 ---
 name: sdd-impact
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 description: Produce an independent or pre-sync Git impact report with file-level coverage, downstream consumers and rollout risks.
 ---
 
@@ -40,4 +40,4 @@ Fill the generated impact.md. Keep the snapshot, branch, baseline and all file r
 
 Complete all five dimensions and the rollback, regression and rollout sections. Include test data, expected outcomes and integration owners. High risk requires fallback, triggers and monitored thresholds. Separate observed facts from planned tests.
 
-Re-run sdd-impact to validate. A report whose Snapshot no longer matches the diff is regenerated, with the old copy backed up to `sdd/.local/`; refill the new draft and reconcile it with the saved previous copy. Do not archive.
+Use `--change <name>` for a specified change. Re-run `sdd-impact` to validate. On a new snapshot the command backs up the old report, keeps the available analysis, and marks changed rows for review. Check new and removed files, confirm or update the retained conclusions, and replace the `Review` placeholder with the outcome. Only an explicit `sdd-impact` or `sdd-sync` request starts this workflow. Do not archive here.

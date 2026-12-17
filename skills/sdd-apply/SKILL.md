@@ -1,18 +1,18 @@
 ---
 name: sdd-apply
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 description: Begin or resume implementation of a Light SDD change when the user explicitly requests sdd-apply. The command validates and approves the drafts first.
 ---
 
-On an explicit sdd-apply request, locate the target repository and run `sdd-apply --project <root>`. The command checks every unapproved draft for completeness and approves them together before authorizing implementation.
+On an explicit sdd-apply request, locate the target repository and run `sdd-apply --project <root>`, with `--change <name>` if a change was specified. The command checks completeness and the last displayed revision before approving the drafts together. Use the revision the user reviewed.
 
-- If it lists problems, fix exactly those items in the drafts, show the result with `sdd-status --project <root>` and wait for review. Never work around a reported problem.
+- If the CLI reports an unseen or changed revision, run `sdd-status` for the same target, present the result and stop for fresh review. If it lists draft problems, fix those items, present the new revision and stop for review.
 - While it reports a problem, do not assume another draft is ready and do not start implementation.
 
 ## Implement
 
-If the command reports an authorized implementation with remaining tasks, read the three approved documents from disk and follow `references/tdd.md`.
+If the command reports an authorized implementation with remaining tasks, read the approved documents from disk and follow `references/tdd.md`. A quick fix contains Tasks and Evidence in `bugfix.md`. Other changes use `task.md`.
 
 - Work one task at a time and keep code changes minimal and scoped to that task.
 - Before editing a checkbox, confirm the checkbox text at that path still matches the task. If it does not, rerun `sdd-status --project <root>` and use the refreshed location.

@@ -1,11 +1,13 @@
 ---
 name: sdd-continue
 metadata:
-  version: "0.5.1"
+  version: "0.5.2"
 description: Confirm the reviewed requirements draft and generate design.md and task.md together on sdd-continue, or show the drafts waiting for apply.
 ---
 
 Use the project root and the draft paths shown for the current review under `<root>/sdd/changes/`.
+
+Carry `--change <name>` through all commands for a named review. On an explicit `--standard` request, promote the quick fix and complete its new design from the preserved investigation and repair notes, then present the revised drafts for review.
 
 ## Edits and approval
 
