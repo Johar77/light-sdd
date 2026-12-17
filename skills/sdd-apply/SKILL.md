@@ -1,7 +1,7 @@
 ---
 name: sdd-apply
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 description: Begin or resume implementation of a Light SDD change when the user explicitly requests sdd-apply. The command validates and approves the drafts first.
 ---
 

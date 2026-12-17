@@ -1,7 +1,7 @@
 ---
 name: sdd-impact
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 description: Produce an independent or pre-sync Git impact report with file-level coverage, downstream consumers and rollout risks.
 ---
 

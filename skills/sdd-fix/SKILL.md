@@ -1,7 +1,7 @@
 ---
 name: sdd-fix
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 description: Start a personal SDD defect when the user requests sdd-fix. Investigate the root cause and write bugfix.md, design.md and task.md in one pass.
 ---
 
@@ -36,7 +36,7 @@ Add a delta to bugfix.md only for an intentional rule change.
 
 - **bugfix.md** keeps its `# ` title, the `Domain:` line and a `Related rules:` line holding rule IDs or `None`. Its four sections are Reproduction and Actual Behavior, Expected Behavior, Preserved Behavior and Investigation Evidence.
 - **design.md** keeps all seven sections: Root Cause Validation, Architecture, Data Flow, Interfaces, Data Models, Error Handling and Unit Testing Strategy.
-- **task.md** keeps `## Tasks` first and `## Evidence` last, with at least one checkbox and checkboxes only under Tasks. Keep the seven Evidence field lines; execution and review fill their values.
+- **task.md** keeps `## Tasks` first and `## Evidence` last, with at least one checkbox and checkboxes only under Tasks. Preserve the template's order and a blank line between each of the seven Evidence fields. Execution and review fill their values.
 - No `{{...}}` placeholders, and no `TBD`, `unknown`, `none`, `n/a`, `-` or `待确认` as a value: the CLI reads them as unfinished.
 
 ## Present and stop

@@ -1,7 +1,7 @@
 ---
 name: sdd-status
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 description: Show the current Light SDD stage, review files, approvals and next action when asked for sdd-status or SDD 进度.
 ---
 

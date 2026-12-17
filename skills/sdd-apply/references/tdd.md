@@ -53,6 +53,8 @@ Refactor only while green. Keep the tests green and do not add behavior. Rerun t
 Check off completed tasks. Record the actual Command, Red, Green and Regression results under Evidence, citing rule IDs where applicable. Report blockers honestly. Leave Coverage, Code review and Verdict for sdd-verify.
 
 - Each field appears exactly once, with a real value. `N/A`, `none`, `unknown`, `待确认`, `-` and `{{...}}` count as unfinished, and `sdd-verify` rejects them.
+- Keep Verdict first in the default template and leave a blank line between fields. Put a brief result on each field line and use bullets for additional checks or failure details.
+- Record exact commands or manual procedures once under Command, with a separate bullet per command when there are several. Include the working directory, checked version and exit status. Refer to those checks by name or a short identifier in Red, Green and Regression.
 - Keep `## Evidence` as the last section of task.md, and checkboxes only under `## Tasks`.
 
 ## Verification checklist

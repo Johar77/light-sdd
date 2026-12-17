@@ -171,8 +171,9 @@ test('host installation exposes only public skills with bundled TDD instructions
 });
 
 test('English templates: apply validates and approves the generated drafts', t => {
-  const { cli, read, write } = project(t);
+  const { cli, read, write, node } = project(t);
   const folder = 'sdd/changes/add-filter/';
+  const task = folder + 'task.md';
   cli('new add-filter');
   const fill = (name, replacements = {}) => {
     const file = folder + name + '.md';
@@ -183,12 +184,21 @@ test('English templates: apply validates and approves the generated drafts', t =
   const stage = cli('continue');
   assert.doesNotMatch(stage, /Root Cause Validation/);
   assert.match(stage, /## Architecture/);
+  const evidence = read(task).split('## Evidence\n')[1].trim();
+  const paragraphs = evidence.split('\n\n');
+  assert.equal(paragraphs.length, 7, 'each Evidence field has its own Markdown paragraph');
+  const fields = paragraphs.map(paragraph => paragraph.split(':')[0]);
+  assert.equal(fields[0], 'Verdict');
+  assert.deepEqual(fields.sort(), ['Code review', 'Command', 'Coverage', 'Green', 'Red', 'Regression', 'Verdict']);
   fill('design');
   fill('task');
   assert.match(cli('apply'), /TDD 实现/);
-  const task = folder + 'task.md';
-  write(task, read(task).replaceAll('[ ]', '[x]').replace('Verdict: example', 'Verdict: PASS'));
   write('orders.js', 'export const filter = true;');
+  node(['--check', 'orders.js']);
+  const commands = ['Command: Syntax check passed.', '', '- `node --check orders.js` from the project root, exit 0.'];
+  write(task, read(task).replaceAll('[ ]', '[x]')
+    .replace('Verdict: example', 'Verdict: PASS')
+    .replace('Command: example', commands.join('\n')));
   assert.match(cli('verify'), /已验证/);
   write(task, read(task).replace('Write a failing test', 'Cover another requirement'));
   assert.match(cli('status'), /当前阶段：审任务/);

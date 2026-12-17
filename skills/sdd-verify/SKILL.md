@@ -1,7 +1,7 @@
 ---
 name: sdd-verify
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 description: Review personal SDD implementation against the approved spec and inspect the actual diff when the user asks for sdd-verify.
 ---
 
@@ -43,7 +43,7 @@ Record each finding with severity, file and real line, trigger condition, mechan
 
 ## Evidence discipline
 
-- Record the command, working directory, target version, exit code and the actual observation.
+- Record exact commands or manual procedures once under Command, including the working directory, target version and exit code. Record the actual observation in the relevant result field and refer to the check by name or a short identifier.
 - Keep static inference, actual execution and unverified items apart.
 - Never score a skipped or partially verified check as passing. If an applicable check was skipped, do not claim readiness.
 - For a REMOVED rule, read the baseline rule from the domain spec first. Never search by name alone, never report a removed rule as "not found", and never count an unsearched removal as passing.
@@ -54,6 +54,7 @@ Record each finding with severity, file and real line, trigger condition, mechan
 Write Coverage, Code review and Verdict in task.md under Evidence.
 
 - Each of the seven Evidence fields appears exactly once with a real value. `N/A`, `none`, `unknown`, `待确认`, `-` and `{{...}}` count as unfinished.
+- Keep Verdict first in the default template, with a blank line between fields. Write a brief summary on the Coverage and Code review field lines. Use bullets below for individual rule results, findings and remaining risks when they need detail.
 - `Verdict:` must be exactly `PASS` or `BLOCKED`. The CLI accepts nothing else, and `sdd-sync` refuses a change whose Verdict is not `PASS`.
 - Use BLOCKED for unresolved blockers, unverified requirements or failing tests. Use PASS only after all gates hold.
 - State one conclusion in your message to the user, not in the field: recommend merge, conditional, re-review after changes, or insufficient evidence.

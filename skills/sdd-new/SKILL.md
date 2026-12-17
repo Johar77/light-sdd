@@ -1,7 +1,7 @@
 ---
 name: sdd-new
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
 description: Start a personal SDD feature when the user requests sdd-new. Clarify the request with the user first, then create only the requirements draft.
 ---
 
